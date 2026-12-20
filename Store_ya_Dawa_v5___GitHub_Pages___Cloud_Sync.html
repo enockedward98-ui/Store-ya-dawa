@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Store ya Dawa v5 · GitHub Pages &amp; Cloud</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Design tokens supporting automatic dark mode and explicit light/dark toggle */
+  :root {
+    --bg: #f5f7f6;
+    --card: #ffffff;
+    --tx: #1c2a26;
+    --mu: #62736d;
+    --pr: #0f766e;
+    --bd: #dce4e1;
+    --bad: #b91c1c;
+    --warn: #b45309;
+    --ok: #15803d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121a18;
+      --card: #1b2724;
+      --tx: #e6efec;
+      --mu: #98aaa4;
+      --pr: #2dd4bf;
+      --bd: #2d3d39;
+      --bad: #f87171;
+      --warn: #fbbf24;
+      --ok: #4ade80;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121a18;
+    --card: #1b2724;
+    --tx: #e6efec;
+    --mu: #98aaa4;
+    --pr: #2dd4bf;
+    --bd: #2d3d39;
+    --bad: #f87171;
+    --warn: #fbbf24;
+    --ok: #4ade80;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--tx);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .app-card {
+    background: var(--card);
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+  }
+  .app-input, .app-select, .app-textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--tx);
+    font-size: 14px;
+  }
+  .app-textarea {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12.5px;
+  }
+  .nav-pill {
+    flex: none;
+    border: 1px solid var(--bd);
+    background: var(--card);
+    color: var(--tx);
+    padding: 8px 13px;
+    border-radius: 9999px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .nav-pill.on {
+    background: var(--pr);
+    color: var(--bg);
+    border-color: var(--pr);
+    font-weight: 600;
+  }
+  .btn-primary {
+    width: 100%;
+    padding: 11px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--pr);
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-secondary {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--pr);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--pr);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .badge-pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid currentColor;
+    white-space: nowrap;
+  }
+  .c-bad { color: var(--bad); }
+  .c-warn { color: var(--warn); }
+  .c-ok { color: var(--ok); }
+  .c-mu { color: var(--mu); }
+  .c-pr { color: var(--pr); }
+
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--bd);
+    white-space: nowrap;
+  }
+  th { color: var(--mu); font-weight: 600; }
+
+  @media print {
+    nav, .no-print, #msg, #confirmModal, #loginGate, #guideModal { display: none !important; }
+    body { background: #ffffff; color: #000000; }
+    .app-card { border: 1px solid #cbd5e1; }
+  }
+</style>
+</head>
+<body class="min-h-screen">
+  <!-- Header -->
+  <header class="max-w-6xl mx-auto px-4 pt-4 pb-2 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <h1 class="text-xl font-bold tracking-tight">Store ya Dawa</h1>
+        <span class="text-xs font-semibold px-2 py-0.5 rounded-full border border-[var(--bd)] c-pr">v5 · GitHub Pages</span>
+        <span id="goLiveBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full border border-current c-ok">Go-Live</span>
+        <span id="syncBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full border border-current c-mu" title="Hali ya usawazishaji wa wingu">Sync Hali: Offline/Local</span>
+      </div>
+      <p class="text-xs c-mu">Main Store &amp; Outlets · FEFO, AMC/MOS, Uchambuzi, Mapato/Hasara, Login Audit &amp; Cloud Sync</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 no-print" id="headerActions"></div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav id="nav" class="max-w-6xl mx-auto px-4 py-2 flex gap-2 overflow-x-auto no-print" aria-label="Menyu kuu"></nav>
+
+  <!-- Main Content -->
+  <main id="app" class="max-w-6xl mx-auto px-4 pt-1 pb-16"></main>
+
+  <!-- Offline Login Gate -->
+  <div id="loginGate" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-40">
+    <div class="app-card max-w-md w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-lg font-bold">Ingia · Store ya Dawa v5</h2>
+        <span class="badge-pill c-pr">Offline SHA-256</span>
+      </div>
+      <p class="text-xs c-mu mb-4">Uthibitisho wa ndani ya kifaa (offline). Tumia akaunti ya mfano au weka username na PIN yako.</p>
+
+      <label class="text-xs c-mu block mb-1">Akaunti za Mfano (Badili PIN baada ya kuingia)</label>
+      <div class="grid grid-cols-3 gap-2 mb-3">
+        <button type="button" onclick="fillLogin('admin','1234')" class="px-2 py-1.5 rounded-lg border border-[var(--bd)] text-xs cursor-pointer hover:opacity-90">admin / 1234</button>
+        <button type="button" onclick="fillLogin('store','2222')" class="px-2 py-1.5 rounded-lg border border-[var(--bd)] text-xs cursor-pointer hover:opacity-90">store / 2222</button>
+        <button type="button" onclick="fillLogin('audit','9999')" class="px-2 py-1.5 rounded-lg border border-[var(--bd)] text-xs cursor-pointer hover:opacity-90">audit / 9999</button>
+      </div>
+
+      <label class="text-xs c-mu block mb-1">Username</label>
+      <input id="lg_user" class="app-input mb-2.5" placeholder="mf. admin">
+
+      <label class="text-xs c-mu block mb-1">PIN / Nenosiri</label>
+      <input id="lg_pin" type="password" class="app-input mb-4" placeholder="mf. 1234" onkeydown="if(event.key==='Enter')submitLogin()">
+
+      <div id="lg_err" class="text-xs c-bad mb-3 hidden"></div>
+      <button type="button" class="btn-primary" onclick="submitLogin()">Ingia (Login)</button>
+    </div>
+  </div>
+
+  <!-- GitHub Pages & Supabase Setup Guide Modal -->
+  <div id="guideModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="app-card max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-lg font-bold">Mwongozo wa GitHub Pages &amp; Supabase SQL</h2>
+          <p class="text-xs c-mu">Chapisha bure kwenye GitHub Pages na hifadhi data mtandaoni kupitia Supabase REST API.</p>
+        </div>
+        <button type="button" onclick="closeGuide()" class="px-3 py-1.5 rounded-lg border border-[var(--bd)] text-xs cursor-pointer">Funga</button>
+      </div>
+
+      <div class="p-3 rounded-lg border border-[var(--warn)] c-warn text-xs mb-4">
+        <b>Onyo la Usalama:</b> Kamwe usiweke <code>service_role</code> key kwenye faili la frontend (HTML). Tumia <b>anon / publishable key</b> pekee na weka sera za RLS (Row Level Security) zinazofaa kituo/workspace yako.
+      </div>
+
+      <b class="text-sm block mb-1">1. SQL ya Kutengeneza Jedwali (`store_dawa_state`) kwenye Supabase</b>
+      <textarea id="sqlSnippet" rows="9" readonly class="app-textarea mb-2">create table if not exists public.store_dawa_state (
+  store_id text primary key,
+  payload jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.store_dawa_state enable row level security;
+
+-- Sera ya mfano ya matumizi ya haraka (badilisha kwa auth ya uzalishaji)
+drop policy if exists "allow_anon_read_write" on public.store_dawa_state;
+create policy "allow_anon_read_write"
+  on public.store_dawa_state
+  for all
+  using (true)
+  with check (true);</textarea>
+      <button type="button" onclick="cp('sqlSnippet')" class="btn-secondary mb-4">Nakili SQL</button>
+
+      <b class="text-sm block mb-1">2. GitHub Actions Workflow (`.github/workflows/pages.yml`)</b>
+      <textarea id="ghSnippet" rows="11" readonly class="app-textarea mb-2">name: Deploy Store ya Dawa to GitHub Pages
+on:
+  push:
+    branches: [ "main" ]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-pages@v5
+      - run: mkdir -p dist && cp Store_ya_Dawa_v5.html dist/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4</textarea>
+      <button type="button" onclick="cp('ghSnippet')" class="btn-secondary">Nakili Workflow YAML</button>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast -->
+  <div id="msg" role="status" aria-live="polite" class="fixed left-1/2 -translate-x-1/2 bottom-6 bg-[var(--tx)] text-[var(--bg)] px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg hidden z-50"></div>
+
+  <!-- Non-blocking Confirmation Modal -->
+  <div id="confirmModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="app-card max-w-sm w-full p-5 shadow-xl">
+      <h2 class="text-base font-semibold mb-2">Thibitisha</h2>
+      <p id="confirmText" class="text-sm c-mu mb-4"></p>
+      <div class="flex gap-2 justify-end">
+        <button type="button" onclick="closeConfirm(false)" class="px-4 py-2 rounded-lg border border-[var(--bd)] text-sm cursor-pointer">Ghairi</button>
+        <button type="button" onclick="closeConfirm(true)" class="px-4 py-2 rounded-lg bg-[var(--bad)] text-white text-sm font-semibold cursor-pointer">Thibitisha</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// Constants & domain state
+var KEY = "store_dawa_v5";
+var MIGRATE_KEYS = ["store_dawa_v4", "store_dawa_v3", "store_dawa_v2", "store_dawa_v1"];
+var THEME_KEY = "store_dawa_theme";
+var FORMS = ["Tablet", "Capsule", "Syrup", "Injection", "Cream/Ointment", "Drops", "Suppository", "Infusion", "Nyingine"];
+var DEST = ["EMD", "IPD", "Itega", "Community", "Main Store", "Isanga", "Nyingine"];
+var ROLES = ["Pharmacist/Admin", "Storekeeper", "Auditor"];
+var TABS = [
+  ["dash", "Muhtasari"],
+  ["stock", "Stock"],
+  ["ana", "Uchambuzi"],
+  ["in", "Pokea"],
+  ["out", "Toa"],
+  ["count", "Stock Take"],
+  ["bin", "Bin Card"],
+  ["rep", "Ripoti"],
+  ["xl", "Excel & Backup"],
+  ["drug", "Dawa"],
+  ["cloud", "Wingu & GitHub"],
+  ["auth", "Login & Audit"]
+];
+
+var S = {
+  drugs: [],
+  tx: [],
+  counts: [],
+  dispensing: [],
+  users: [],
+  auditLogs: [],
+  session: null,
+  requireLogin: true,
+  checklist: { pinsChanged: false, openingDone: false, backupDone: false },
+  goLiveDismissed: false,
+  cloud: {
+    enabled: false,
+    url: "",
+    anonKey: "",
+    table: "store_dawa_state",
+    storeId: "main-store-dodoma",
+    autoSync: true,
+    lastSyncAt: "",
+    lastRemoteUpdatedAt: "",
+    lastError: "",
+    pendingQueue: []
+  },
+  meta: { version: 5, mode: "production", updatedAt: "" }
+};
+var view = "dash";
+var syncStatus = "Offline/Local"; // Online/Synced | Pending Sync | Offline/Local | Error
+var _pendingConfirm = null;
+var _memStorage = {};
+
+// Safe storage layer: localStorage + IndexedDB mirror + in-memory fallback
+function readStorage(key) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch (e) {
+    return Object.prototype.hasOwnProperty.call(_memStorage, key) ? _memStorage[key] : null;
+  }
+}
+function writeStorage(key, val) {
+  try {
+    window.localStorage.setItem(key, val);
+    return true;
+  } catch (e) {
+    _memStorage[key] = val;
+    return false;
+  }
+}
+function mirrorIDB(payloadStr) {
+  try {
+    if (!window.indexedDB) return;
+    var req = window.indexedDB.open("StoreYaDawaIDB", 1);
+    req.onupgradeneeded = function () {
+      var db = req.result;
+      if (!db.objectStoreNames.contains("state")) db.createObjectStore("state");
+    };
+    req.onsuccess = function () {
+      var db = req.result;
+      var tx = db.transaction("state", "readwrite");
+      tx.objectStore("state").put(payloadStr, KEY);
+    };
+  } catch (e) {}
+}
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+  });
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function nowISO() { return new Date().toISOString().replace("T", " ").slice(0, 19); }
+function today() {
+  var now = new Date();
+  return now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2);
+}
+function monthKey(offsetMonths) {
+  var now = new Date();
+  var d = new Date(now.getFullYear(), now.getMonth() + (offsetMonths || 0), 1);
+  return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2);
+}
+function yearKey() { return today().slice(0, 4); }
+function parseDayUTC(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  var p = iso.split("-");
+  return Date.UTC(+p[0], +p[1] - 1, +p[2]);
+}
+function days(iso) {
+  var t = parseDayUTC(iso), n = parseDayUTC(today());
+  if (t === null || n === null) return 9999;
+  return Math.round((t - n) / 864e5);
+}
+function fmtMoney(v) {
+  return Number(v || 0).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+function toast(t) {
+  var m = $("msg");
+  if (!m) return;
+  m.textContent = t;
+  m.classList.remove("hidden");
+  clearTimeout(window._tt);
+  window._tt = setTimeout(function () { m.classList.add("hidden"); }, 2800);
+}
+function askConfirm(text, cb) {
+  _pendingConfirm = cb;
+  $("confirmText").textContent = text;
+  $("confirmModal").classList.remove("hidden");
+  $("confirmModal").classList.add("flex");
+}
+function closeConfirm(ok) {
+  $("confirmModal").classList.add("hidden");
+  $("confirmModal").classList.remove("flex");
+  var cb = _pendingConfirm;
+  _pendingConfirm = null;
+  if (ok && typeof cb === "function") cb();
+}
+function openGuide() { $("guideModal").classList.remove("hidden"); $("guideModal").classList.add("flex"); }
+function closeGuide() { $("guideModal").classList.add("hidden"); $("guideModal").classList.remove("flex"); }
+
+// Offline SHA-256 PIN hashing with fallback
+function hashSecret(str) {
+  var text = String(str || "");
+  if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+    var enc = new TextEncoder().encode(text);
+    return window.crypto.subtle.digest("SHA-256", enc).then(function (buf) {
+      return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    }).catch(function () { return Promise.resolve(fallbackHash(text)); });
+  }
+  return Promise.resolve(fallbackHash(text));
+}
+function fallbackHash(text) {
+  var h1 = 0x811c9dc5, h2 = 0x01000193;
+  for (var i = 0; i < text.length; i++) {
+    h1 ^= text.charCodeAt(i);
+    h1 = Math.imul(h1, h2);
+  }
+  return "fb_" + (h1 >>> 0).toString(16) + "_" + text.length;
+}
+function deviceInfo() {
+  var ua = navigator.userAgent || "Unknown";
+  if (/iPhone/i.test(ua)) return "iPhone Safari";
+  if (/Android/i.test(ua)) return "Android Browser";
+  if (/Windows/i.test(ua)) return "Windows Browser";
+  if (/Mac/i.test(ua)) return "Mac Browser";
+  return ua.slice(0, 32);
+}
+
+function logAudit(action, detail, userOverride, roleOverride) {
+  var u = userOverride || (S.session && S.session.username) || "guest";
+  var r = roleOverride || (S.session && S.session.role) || "Guest";
+  S.auditLogs.unshift({
+    id: uid(),
+    timestamp: nowISO(),
+    username: u,
+    role: r,
+    action: action,
+    detail: detail || "",
+    device: deviceInfo()
+  });
+  if (S.auditLogs.length > 800) S.auditLogs.length = 800;
+  save(true, true);
+}
+
+function ensureDefaultUsers() {
+  if (Array.isArray(S.users) && S.users.length > 0) return Promise.resolve();
+  return Promise.all([hashSecret("1234"), hashSecret("2222"), hashSecret("9999")]).then(function (hashes) {
+    S.users = [
+      { id: "u_admin", name: "Pharmacist Mkuu", username: "admin", role: "Pharmacist/Admin", pinHash: hashes[0], active: true, defaultPin: true },
+      { id: "u_store", name: "Mtunza Stoo", username: "store", role: "Storekeeper", pinHash: hashes[1], active: true, defaultPin: true },
+      { id: "u_audit", name: "Mkaguzi", username: "audit", role: "Auditor", pinHash: hashes[2], active: true, defaultPin: true }
+    ];
+    save(true, true);
+  });
+}
+
+function normalizeState(rawObj) {
+  var merged = Object.assign({
+    drugs: [],
+    tx: [],
+    counts: [],
+    dispensing: [],
+    users: [],
+    auditLogs: [],
+    session: null,
+    requireLogin: true,
+    checklist: { pinsChanged: false, openingDone: false, backupDone: false },
+    goLiveDismissed: false,
+    cloud: {
+      enabled: false,
+      url: "",
+      anonKey: "",
+      table: "store_dawa_state",
+      storeId: "main-store-dodoma",
+      autoSync: true,
+      lastSyncAt: "",
+      lastRemoteUpdatedAt: "",
+      lastError: "",
+      pendingQueue: []
+    },
+    meta: { version: 5, mode: "production", updatedAt: "" }
+  }, rawObj || {});
+  merged.drugs = (merged.drugs || []).map(function (d) { return Object.assign({ code: "", unitCost: 0, sellPrice: 0 }, d); });
+  merged.tx = (merged.tx || []).map(function (t) { return Object.assign({ unitCost: 0, staff: "", note: "" }, t); });
+  if (!Array.isArray(merged.counts)) merged.counts = [];
+  if (!Array.isArray(merged.dispensing)) merged.dispensing = [];
+  if (!Array.isArray(merged.users)) merged.users = [];
+  if (!Array.isArray(merged.auditLogs)) merged.auditLogs = [];
+  merged.checklist = Object.assign({ pinsChanged: false, openingDone: false, backupDone: false }, merged.checklist || {});
+  merged.cloud = Object.assign({
+    enabled: false,
+    url: "",
+    anonKey: "",
+    table: "store_dawa_state",
+    storeId: "main-store-dodoma",
+    autoSync: true,
+    lastSyncAt: "",
+    lastRemoteUpdatedAt: "",
+    lastError: "",
+    pendingQueue: []
+  }, merged.cloud || {});
+  if (!Array.isArray(merged.cloud.pendingQueue)) merged.cloud.pendingQueue = [];
+  return merged;
+}
+
+function loadState() {
+  try {
+    var raw = readStorage(KEY);
+    if (raw) {
+      S = normalizeState(JSON.parse(raw));
+      return;
+    }
+    for (var i = 0; i < MIGRATE_KEYS.length; i++) {
+      var legacy = readStorage(MIGRATE_KEYS[i]);
+      if (legacy) {
+        S = normalizeState(JSON.parse(legacy));
+        S.meta.migratedFrom = MIGRATE_KEYS[i];
+        save(true, true);
+        return;
+      }
+    }
+  } catch (e) {
+    toast("Imeshindwa kupakia data ya awali");
+  }
+}
+loadState();
+
+function enqueueSync(reason) {
+  if (!S.cloud) return;
+  S.cloud.pendingQueue.push({
+    id: uid(),
+    reason: reason || "update",
+    queuedAt: new Date().toISOString(),
+    updatedAt: S.meta.updatedAt
+  });
+  if (S.cloud.pendingQueue.length > 100) S.cloud.pendingQueue.shift();
+}
+
+function save(skipToast, skipQueue) {
+  try {
+    S.meta = Object.assign({}, S.meta, { version: 5, updatedAt: new Date().toISOString() });
+    if (!skipQueue && S.cloud && S.cloud.enabled) {
+      enqueueSync("local_save");
+      syncStatus = "Pending Sync";
+    } else if (!S.cloud || !S.cloud.enabled) {
+      syncStatus = "Offline/Local";
+    }
+    var str = JSON.stringify(S);
+    var ok = writeStorage(KEY, str);
+    mirrorIDB(str);
+    updateSyncBadge();
+    if (!ok && !skipToast) toast("Hifadhi ya kivinjari ina mipaka; pakua Backup ya JSON.");
+    if (!skipQueue && S.cloud && S.cloud.enabled && S.cloud.autoSync && navigator.onLine) {
+      clearTimeout(window._autoSyncTimer);
+      window._autoSyncTimer = setTimeout(function () { pushCloud(true); }, 900);
+    }
+  } catch (e) {
+    toast("Hitilafu wakati wa kuhifadhi data.");
+  }
+}
+
+// Supabase REST API Cloud Sync engine
+function buildCloudPayload() {
+  return {
+    drugs: S.drugs,
+    tx: S.tx,
+    counts: S.counts,
+    dispensing: S.dispensing,
+    users: S.users,
+    auditLogs: S.auditLogs,
+    checklist: S.checklist,
+    meta: S.meta
+  };
+}
+function cloudHeaders() {
+  var key = (S.cloud.anonKey || "").trim();
+  return {
+    "Content-Type": "application/json",
+    "apikey": key,
+    "Authorization": "Bearer " + key,
+    "Prefer": "resolution=merge-duplicates,return=representation"
+  };
+}
+function cloudEndpoint(query) {
+  var base = (S.cloud.url || "").trim().replace(/\/+$/, "");
+  var tbl = encodeURIComponent((S.cloud.table || "store_dawa_state").trim());
+  return base + "/rest/v1/" + tbl + (query || "");
+}
+function updateSyncBadge() {
+  var el = $("syncBadge");
+  if (!el) return;
+  var qCount = (S.cloud && S.cloud.pendingQueue && S.cloud.pendingQueue.length) || 0;
+  var label = syncStatus;
+  if (syncStatus === "Pending Sync" && qCount > 0) label = "Pending Sync (" + qCount + ")";
+  el.textContent = "Sync Hali: " + label;
+  el.className = "text-xs font-semibold px-2.5 py-0.5 rounded-full border border-current " + (
+    syncStatus === "Online/Synced" ? "c-ok" :
+    syncStatus === "Pending Sync" ? "c-warn" :
+    syncStatus === "Error" ? "c-bad" : "c-mu"
+  );
+}
+
+function fetchRemoteRecord() {
+  if (!S.cloud.enabled || !S.cloud.url || !S.cloud.anonKey) {
+    return Promise.reject(new Error("Weka Supabase URL na anon key kwanza."));
+  }
+  var storeId = encodeURIComponent((S.cloud.storeId || "main-store-dodoma").trim());
+  return fetch(cloudEndpoint("?store_id=eq." + storeId + "&select=store_id,payload,updated_at"), {
+    method: "GET",
+    headers: cloudHeaders()
+  }).then(function (res) {
+    if (!res.ok) return res.text().then(function (t) { throw new Error("HTTP " + res.status + ": " + t.slice(0, 120)); });
+    return res.json();
+  });
+}
+
+function pushCloud(silent) {
+  if (!S.cloud.enabled || !S.cloud.url || !S.cloud.anonKey) {
+    syncStatus = "Offline/Local";
+    updateSyncBadge();
+    if (!silent) toast("Washa Cloud Sync na weka URL + anon key");
+    return Promise.resolve();
+  }
+  var updatedAt = new Date().toISOString();
+  S.meta.updatedAt = updatedAt;
+  var body = [{
+    store_id: (S.cloud.storeId || "main-store-dodoma").trim(),
+    payload: buildCloudPayload(),
+    updated_at: updatedAt
+  }];
+  return fetch(cloudEndpoint("?on_conflict=store_id"), {
+    method: "POST",
+    headers: cloudHeaders(),
+    body: JSON.stringify(body)
+  }).then(function (res) {
+    if (!res.ok) return res.text().then(function (t) { throw new Error("HTTP " + res.status + ": " + t.slice(0, 120)); });
+    return res.json();
+  }).then(function (rows) {
+    var remoteTs = (rows && rows[0] && rows[0].updated_at) || updatedAt;
+    S.cloud.lastSyncAt = nowISO();
+    S.cloud.lastRemoteUpdatedAt = remoteTs;
+    S.cloud.lastError = "";
+    S.cloud.pendingQueue = [];
+    syncStatus = "Online/Synced";
+    writeStorage(KEY, JSON.stringify(S));
+    mirrorIDB(JSON.stringify(S));
+    updateSyncBadge();
+    if (!silent) { toast("Imepakiwa kwenye wingu (Synced)"); render(); }
+  }).catch(function (err) {
+    S.cloud.lastError = err.message || String(err);
+    syncStatus = navigator.onLine ? "Error" : "Pending Sync";
+    writeStorage(KEY, JSON.stringify(S));
+    updateSyncBadge();
+    if (!silent) { toast("Imeshindwa kupakia: " + S.cloud.lastError); render(); }
+  });
+}
+
+function pullCloud(force) {
+  return fetchRemoteRecord().then(function (rows) {
+    if (!rows || !rows.length || !rows[0].payload) {
+      toast("Hakuna rekodi ya wingu bado kwa store_id hii.");
+      return;
+    }
+    var rec = rows[0];
+    var remoteTs = rec.updated_at || "";
+    var localTs = S.meta.updatedAt || "";
+    var hasPending = (S.cloud.pendingQueue && S.cloud.pendingQueue.length > 0);
+
+    function applyRemote() {
+      var prevCloud = Object.assign({}, S.cloud, {
+        lastSyncAt: nowISO(),
+        lastRemoteUpdatedAt: remoteTs,
+        lastError: "",
+        pendingQueue: []
+      });
+      var prevSession = S.session;
+      S = normalizeState(Object.assign({}, rec.payload, {
+        cloud: prevCloud,
+        session: prevSession,
+        requireLogin: S.requireLogin
+      }));
+      syncStatus = "Online/Synced";
+      writeStorage(KEY, JSON.stringify(S));
+      mirrorIDB(JSON.stringify(S));
+      toast("Data imeshushwa kutoka kwenye wingu");
+      render();
+    }
+
+    if (!force && hasPending && remoteTs > localTs) {
+      askConfirm("Kuna mabadiliko ya ndani ambayo hayajapakiwa, na data ya wingu ni mpya zaidi (" + remoteTs + "). Unataka kuandika juu ya data ya ndani?", applyRemote);
+      return;
+    }
+    applyRemote();
+  }).catch(function (err) {
+    S.cloud.lastError = err.message || String(err);
+    syncStatus = navigator.onLine ? "Error" : "Offline/Local";
+    writeStorage(KEY, JSON.stringify(S));
+    updateSyncBadge();
+    toast("Imeshindwa kushusha: " + S.cloud.lastError);
+    render();
+  });
+}
+
+function syncNow() {
+  if (!S.cloud.enabled || !S.cloud.url || !S.cloud.anonKey) {
+    return toast("Weka mipangilio ya Supabase kwenye kichupo cha Wingu & GitHub");
+  }
+  fetchRemoteRecord().then(function (rows) {
+    var remote = rows && rows[0];
+    var localTs = S.meta.updatedAt || "";
+    var remoteTs = (remote && remote.updated_at) || "";
+    if (remote && remote.payload && remoteTs > localTs && (!S.cloud.pendingQueue || S.cloud.pendingQueue.length === 0)) {
+      return pullCloud(true);
+    }
+    if (remote && remote.payload && remoteTs > localTs && S.cloud.pendingQueue.length > 0) {
+      askConfirm("Mgongano wa muda: Wingu (" + remoteTs + ") ni mpya kuliko kifaa (" + localTs + "). Bonyeza Thibitisha kushusha Wingu, au Ghairi kisha tumia Pakia Wingu.", function () {
+        pullCloud(true);
+      });
+      return;
+    }
+    return pushCloud(false);
+  }).catch(function (err) {
+    S.cloud.lastError = err.message || String(err);
+    syncStatus = navigator.onLine ? "Error" : "Pending Sync";
+    updateSyncBadge();
+    toast("Sync imeshindwa: " + S.cloud.lastError);
+    render();
+  });
+}
+
+// Theme
+function toggleTheme() {
+  var cur = document.documentElement.getAttribute("data-theme");
+  var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var next = (cur === "dark" || (!cur && prefersDark)) ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  writeStorage(THEME_KEY, next);
+}
+(function initTheme() {
+  var saved = readStorage(THEME_KEY);
+  if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
+})();
+
+// Auth & RBAC
+function isAuthenticated() { return !S.requireLogin || !!(S.session && S.session.username); }
+function canWrite() {
+  if (!S.requireLogin) return true;
+  var r = S.session && S.session.role;
+  return r === "Pharmacist/Admin" || r === "Storekeeper";
+}
+function canManageUsers() { return !S.requireLogin || (S.session && S.session.role) === "Pharmacist/Admin"; }
+function openLoginGate(msg) {
+  $("lg_err").classList.add("hidden");
+  if (msg) { $("lg_err").textContent = msg; $("lg_err").classList.remove("hidden"); }
+  $("loginGate").classList.remove("hidden");
+  $("loginGate").classList.add("flex");
+}
+function hideLoginGate() {
+  $("loginGate").classList.add("hidden");
+  $("loginGate").classList.remove("flex");
+}
+function fillLogin(u, p) { $("lg_user").value = u; $("lg_pin").value = p; }
+function submitLogin() {
+  var u = ($("lg_user").value || "").trim().toLowerCase();
+  var p = ($("lg_pin").value || "").trim();
+  if (!u || !p) { $("lg_err").textContent = "Weka username na PIN"; $("lg_err").classList.remove("hidden"); return; }
+  ensureDefaultUsers().then(function () {
+    return hashSecret(p).then(function (h) {
+      var user = S.users.find(function (x) { return x.username.toLowerCase() === u && x.active !== false; });
+      if (!user || user.pinHash !== h) {
+        logAudit("Failed Attempt", "Jaribio batili: " + u, u, "Unknown");
+        $("lg_err").textContent = "Username au PIN si sahihi.";
+        $("lg_err").classList.remove("hidden");
+        return;
+      }
+      S.session = { username: user.username, name: user.name, role: user.role, loginAt: nowISO() };
+      logAudit("Login", "Ameingia kwenye mfumo", user.username, user.role);
+      $("lg_pin").value = "";
+      hideLoginGate();
+      toast("Karibu, " + user.name);
+      render();
+    });
+  });
+}
+function logout() {
+  if (S.session) logAudit("Logout", "Ametoka kwenye mfumo", S.session.username, S.session.role);
+  S.session = null;
+  save(true, true);
+  toast("Umetoka kwenye mfumo");
+  render();
+  if (S.requireLogin) openLoginGate();
+}
+
+// Inventory helpers
+function dname(d) { return (d.code ? "[" + d.code + "] " : "") + d.name + " " + d.strength + " (" + d.form + ")"; }
+function drug(id) { return S.drugs.find(function (d) { return d.id === id; }); }
+function batches(id) {
+  var m = {};
+  S.tx.filter(function (t) { return t.drug === id; }).forEach(function (t) {
+    var k = t.batch || "-";
+    m[k] = m[k] || { batch: k, expiry: "", qty: 0, unitCost: 0 };
+    if (t.type === "in") {
+      m[k].qty += Number(t.qty) || 0;
+      if (t.expiry) m[k].expiry = t.expiry;
+      if (t.unitCost > 0) m[k].unitCost = Number(t.unitCost);
+    } else if (t.type === "out") {
+      m[k].qty -= Number(t.qty) || 0;
+    } else if (t.type === "adj") {
+      m[k].qty += Number(t.qty) || 0;
+    }
+  });
+  return Object.keys(m).map(function (k) { return m[k]; })
+    .filter(function (b) { return b.qty > 0; })
+    .sort(function (a, b) { return (a.expiry || "9999-12-31") < (b.expiry || "9999-12-31") ? -1 : 1; });
+}
+function stock(id) { return batches(id).reduce(function (s, b) { return s + b.qty; }, 0); }
+function stockValue(id) {
+  var d = drug(id), fb = (d && d.unitCost) || 0;
+  return batches(id).reduce(function (s, b) { return s + b.qty * (b.unitCost || fb); }, 0);
+}
+function amc(id, months) {
+  months = months || 3;
+  var now = new Date();
+  var cutoff = new Date(now.getFullYear(), now.getMonth() - months, 1);
+  var cutIso = cutoff.getFullYear() + "-" + ("0" + (cutoff.getMonth() + 1)).slice(-2) + "-01";
+  var outSum = S.tx.filter(function (t) { return t.drug === id && t.type === "out" && t.date >= cutIso; })
+    .reduce(function (s, t) { return s + (Number(t.qty) || 0); }, 0);
+  return outSum / months;
+}
+function mos(id) { var a = amc(id, 3); return a <= 0 ? null : stock(id) / a; }
+function dynamicReorder(d) { var a = amc(d.id, 3); return a <= 0 ? (Number(d.reorder) || 0) : Math.max(Number(d.reorder) || 0, Math.ceil(a * 1.5)); }
+function status(d) {
+  var bs = batches(d.id), q = stock(d.id), rop = dynamicReorder(d);
+  if (bs.some(function (b) { return b.expiry && days(b.expiry) < 0; })) return ["Imeisha muda", "bad"];
+  if (q <= 0) return ["Imeisha stoo", "bad"];
+  if (bs.some(function (b) { return b.expiry && days(b.expiry) <= 90; })) return ["Inakaribia expiry", "warn"];
+  if (q <= rop) return ["Stock chini", "warn"];
+  return ["Sawa", "ok"];
+}
+function badge(s) { return '<span class="badge-pill c-' + s[1] + '">' + esc(s[0]) + '</span>'; }
+function opts(sel) {
+  return S.drugs.slice().sort(function (a, b) { return a.name.localeCompare(b.name); })
+    .map(function (d) { return '<option value="' + esc(d.id) + '"' + (d.id === sel ? " selected" : "") + '>' + esc(dname(d)) + '</option>'; }).join("");
+}
+
+function go(v) { view = v; render(); }
+function renderHeaderActions() {
+  var sessHtml = S.session
+    ? '<span class="text-xs px-2.5 py-1.5 rounded-full border border-[var(--bd)] app-card"><b>' + esc(S.session.username) + '</b> · <span class="c-mu">' + esc(S.session.role) + '</span></span>' +
+      '<button type="button" onclick="logout()" class="px-3 py-1.5 rounded-full text-xs border border-[var(--bd)] c-bad app-card cursor-pointer">Toka</button>'
+    : '<button type="button" onclick="openLoginGate()" class="px-3 py-1.5 rounded-full text-xs bg-[var(--pr)] text-[var(--bg)] font-semibold cursor-pointer">Ingia</button>';
+  var syncBtn = S.cloud && S.cloud.enabled
+    ? '<button type="button" onclick="syncNow()" class="px-3 py-1.5 rounded-full text-xs bg-[var(--pr)] text-[var(--bg)] font-semibold cursor-pointer">Sinzia Sasa</button>'
+    : '<button type="button" onclick="go(\'cloud\')" class="px-3 py-1.5 rounded-full text-xs border border-[var(--pr)] c-pr app-card cursor-pointer">Wingu</button>';
+  var sampleBtn = S.drugs.length === 0
+    ? '<button type="button" onclick="seedDemoData()" class="px-3 py-1.5 rounded-full text-xs border border-[var(--bd)] app-card cursor-pointer">Data ya Mfano</button>'
+    : '<button type="button" onclick="resetToCleanGoLive()" class="px-3 py-1.5 rounded-full text-xs border border-[var(--bd)] c-bad app-card cursor-pointer">Stoo Tupu</button>';
+  $("headerActions").innerHTML = sessHtml + syncBtn + sampleBtn + '<button type="button" onclick="toggleTheme()" class="px-3 py-1.5 rounded-full text-xs border border-[var(--bd)] app-card cursor-pointer">Mwanga/Giza</button>';
+}
+
+function render() {
+  renderHeaderActions();
+  updateSyncBadge();
+  if (S.requireLogin && !isAuthenticated()) openLoginGate(); else hideLoginGate();
+  var b = $("goLiveBadge");
+  if (b) {
+    var doneCount = (S.checklist.pinsChanged ? 1 : 0) + (S.checklist.openingDone ? 1 : 0) + (S.checklist.backupDone ? 1 : 0);
+    b.textContent = doneCount === 3 ? "Go-Live 100%" : "Go-Live " + doneCount + "/3";
+  }
+  $("nav").innerHTML = TABS.map(function (t) {
+    return '<button type="button" class="nav-pill ' + (t[0] === view ? "on" : "") + '" onclick="go(\'' + t[0] + '\')">' + t[1] + '</button>';
+  }).join("");
+  var views = {
+    dash: vDash, stock: vStock, ana: vAnalytics, "in": vIn, out: vOut,
+    count: vCount, bin: vBin, rep: vRep, xl: vXl, drug: vDrug, cloud: vCloud, auth: vAuth
+  };
+  $("app").innerHTML = (views[view] || vDash)();
+  if (view === "stock") fil();
+  if (view === "out") av();
+  if (view === "count") syncSys();
+}
+function empty() {
+  return '<div class="app-card p-5 c-mu text-sm">Hakuna dawa iliyosajiliwa bado. Anza na <b>Dawa</b>, ingiza kupitia <b>Excel &amp; Backup</b>, sanidi <b>Wingu &amp; GitHub</b>, au bofya <b>Data ya Mfano</b> juu.</div>';
+}
+
+function seedDemoData() {
+  if (!canWrite()) return toast("Ruhusa hairuhusu");
+  if (S.drugs.length > 0) return toast("Tayari kuna data.");
+  var d1 = { id: "d_para", code: "MED-001", name: "Paracetamol", form: "Tablet", strength: "500mg", reorder: 200, unitCost: 35, sellPrice: 100 };
+  var d2 = { id: "d_amox", code: "MED-002", name: "Amoxicillin", form: "Capsule", strength: "250mg", reorder: 150, unitCost: 120, sellPrice: 250 };
+  var d3 = { id: "d_ceft", code: "MED-003", name: "Ceftriaxone", form: "Injection", strength: "1g", reorder: 50, unitCost: 1850, sellPrice: 3500 };
+  S.drugs.push(d1, d2, d3);
+  var m0 = monthKey(0) + "-10", m1 = monthKey(-1) + "-12", m2 = monthKey(-2) + "-14", m3 = monthKey(-3) + "-15";
+  S.tx.push(
+    { id: uid(), drug: d1.id, type: "in", kind: "receive", date: m3, qty: 3000, batch: "P-25A", expiry: "2027-09-30", unitCost: 35, party: "MSD", ref: "INV-10", staff: "admin" },
+    { id: uid(), drug: d1.id, type: "out", kind: "issue", date: m2, qty: 800, batch: "P-25A", expiry: "2027-09-30", unitCost: 35, party: "EMD", ref: "V-11", staff: "store" },
+    { id: uid(), drug: d1.id, type: "out", kind: "issue", date: m1, qty: 950, batch: "P-25A", expiry: "2027-09-30", unitCost: 35, party: "IPD", ref: "V-12", staff: "store" },
+    { id: uid(), drug: d1.id, type: "out", kind: "issue", date: m0, qty: 400, batch: "P-25A", expiry: "2027-09-30", unitCost: 35, party: "Community", ref: "V-13", staff: "store" },
+    { id: uid(), drug: d2.id, type: "in", kind: "receive", date: m2, qty: 1200, batch: "A-88", expiry: "2027-03-15", unitCost: 120, party: "MSD", ref: "INV-20", staff: "admin" },
+    { id: uid(), drug: d2.id, type: "out", kind: "issue", date: m1, qty: 450, batch: "A-88", expiry: "2027-03-15", unitCost: 120, party: "Itega", ref: "V-21", staff: "store" },
+    { id: uid(), drug: d3.id, type: "in", kind: "receive", date: m1, qty: 140, batch: "C-12", expiry: "2027-02-20", unitCost: 1850, party: "Mzabuni: Dodoma Med", ref: "INV-30", staff: "admin" },
+    { id: uid(), drug: d3.id, type: "out", kind: "issue", date: m0, qty: 65, batch: "C-12", expiry: "2027-02-20", unitCost: 1850, party: "IPD", ref: "V-31", staff: "store" }
+  );
+  S.dispensing.push(
+    { id: uid(), date: today(), outlet: "EMD", drug: d1.id, batch: "P-25A", qty: 120, unitCost: 35, sellPrice: 100, discount: 500, ref: "RCP-1", staff: "store" },
+    { id: uid(), date: m0, outlet: "IPD", drug: d2.id, batch: "A-88", qty: 180, unitCost: 120, sellPrice: 250, discount: 0, ref: "RCP-2", staff: "store" },
+    { id: uid(), date: m1, outlet: "Itega", drug: d3.id, batch: "C-12", qty: 40, unitCost: 1850, sellPrice: 3500, discount: 2000, ref: "RCP-3", staff: "store" }
+  );
+  logAudit("Seed Demo", "Data ya mfano imeongezwa");
+  toast("Data ya mfano imeongezwa");
+  render();
+}
+
+function resetToCleanGoLive() {
+  if (!canManageUsers()) return toast("Pharmacist/Admin pekee");
+  askConfirm("Futa data ya majaribio/mfano na uanze Store tupu ya Go-Live?", function () {
+    S.drugs = []; S.tx = []; S.counts = []; S.dispensing = []; S.checklist.openingDone = false;
+    logAudit("Reset Go-Live", "Ameweka store tupu"); toast("Store tupu imeandaliwa"); render();
+  });
+}
+
+function toggleChecklist(key, val) { S.checklist[key] = !!val; save(true, true); render(); }
+function renderGoLiveCard() {
+  if (S.goLiveDismissed) return "";
+  var hasOpening = S.drugs.length > 0 && S.tx.length > 0;
+  return '<div class="app-card p-4 mb-3 border-l-4 border-l-[var(--pr)] no-print">' +
+    '<div class="flex flex-wrap items-start justify-between gap-2"><div><b class="text-sm block">Orodha ya Uzinduzi (Go-Live Checklist)</b><span class="text-xs c-mu">Kamilisha hatua hizi kabla ya matumizi ya kila siku.</span></div><button type="button" onclick="S.goLiveDismissed=true;save(true,true);render();" class="text-xs c-mu underline cursor-pointer">Ficha</button></div>' +
+    '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-3 text-xs">' +
+      '<label class="flex items-center gap-2 p-2.5 rounded-lg border border-[var(--bd)] cursor-pointer"><input type="checkbox" ' + (S.checklist.pinsChanged ? "checked" : "") + ' onchange="toggleChecklist(\'pinsChanged\',this.checked)"> <span><b>1.</b> Badili PIN za awali</span></label>' +
+      '<label class="flex items-center gap-2 p-2.5 rounded-lg border border-[var(--bd)] cursor-pointer"><input type="checkbox" ' + (S.checklist.openingDone || hasOpening ? "checked" : "") + ' onchange="toggleChecklist(\'openingDone\',this.checked)"> <span><b>2.</b> Sajili dawa &amp; Opening Balance</span></label>' +
+      '<label class="flex items-center gap-2 p-2.5 rounded-lg border border-[var(--bd)] cursor-pointer"><input type="checkbox" ' + (S.checklist.backupDone ? "checked" : "") + ' onchange="toggleChecklist(\'backupDone\',this.checked)"> <span><b>3.</b> Pakua JSON Backup</span></label>' +
+    '</div>' +
+  '</div>';
+}
+
+// Cloud & GitHub Pages view
+function saveCloudConfig() {
+  if (!canManageUsers()) return toast("Pharmacist/Admin pekee");
+  S.cloud.enabled = !!$("cl_en").checked;
+  S.cloud.url = ($("cl_url").value || "").trim();
+  S.cloud.anonKey = ($("cl_key").value || "").trim();
+  S.cloud.table = ($("cl_tbl").value || "store_dawa_state").trim();
+  S.cloud.storeId = ($("cl_sid").value || "main-store-dodoma").trim();
+  S.cloud.autoSync = !!$("cl_auto").checked;
+  S.cloud.lastError = "";
+  syncStatus = S.cloud.enabled ? (S.cloud.pendingQueue.length ? "Pending Sync" : "Online/Synced") : "Offline/Local";
+  save(false, true);
+  logAudit("Cloud Config", "storeId=" + S.cloud.storeId + ", enabled=" + S.cloud.enabled);
+  toast("Mipangilio ya wingu imehifadhiwa");
+  render();
+}
+function clearSyncQueue() {
+  S.cloud.pendingQueue = [];
+  syncStatus = S.cloud.enabled ? "Online/Synced" : "Offline/Local";
+  save(true, true);
+  toast("Foleni ya sync imefutwa");
+  render();
+}
+function vCloud() {
+  var c = S.cloud;
+  return '<div class="grid grid-cols-1 lg:grid-cols-3 gap-3">' +
+    '<div class="app-card p-4 lg:col-span-2"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div><b class="text-sm block">Supabase REST API · Hifadhi ya Wingu</b><span class="text-xs c-mu">Inafanya kazi moja kwa moja kwenye GitHub Pages bila backend ya ziada.</span></div><button type="button" onclick="openGuide()" class="px-3 py-1.5 rounded-lg border border-[var(--pr)] c-pr text-xs font-semibold cursor-pointer">Mwongozo wa SQL &amp; GitHub</button></div>' +
+      '<label class="flex items-center gap-2 text-sm mb-3 cursor-pointer"><input id="cl_en" type="checkbox" ' + (c.enabled ? "checked" : "") + '> Washa Cloud Sync (Supabase REST)</label>' +
+      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+        '<div><label class="text-xs c-mu block mb-1">Supabase Project URL</label><input id="cl_url" class="app-input" value="' + esc(c.url) + '" placeholder="https://xxxx.supabase.co"></div>' +
+        '<div><label class="text-xs c-mu block mb-1">Anon / Publishable Key</label><input id="cl_key" type="password" class="app-input" value="' + esc(c.anonKey) + '" placeholder="eyJ... au sb_publishable_..."></div>' +
+      '</div>' +
+      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2.5">' +
+        '<div><label class="text-xs c-mu block mb-1">Table Name</label><input id="cl_tbl" class="app-input" value="' + esc(c.table || "store_dawa_state") + '"></div>' +
+        '<div><label class="text-xs c-mu block mb-1">Store ID (Workspace)</label><input id="cl_sid" class="app-input" value="' + esc(c.storeId || "main-store-dodoma") + '"></div>' +
+      '</div>' +
+      '<label class="flex items-center gap-2 text-xs mt-3 cursor-pointer"><input id="cl_auto" type="checkbox" ' + (c.autoSync ? "checked" : "") + '> Auto-sync baada ya kila muamala (ikiwa mtandaoni)</label>' +
+      '<div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 mt-4">' +
+        '<button type="button" class="btn-primary" onclick="saveCloudConfig()">Hifadhi</button>' +
+        '<button type="button" class="btn-secondary" onclick="syncNow()">Sinzia Sasa</button>' +
+        '<button type="button" class="btn-secondary" onclick="pushCloud(false)">Pakia Wingu</button>' +
+        '<button type="button" class="btn-secondary" onclick="pullCloud(false)">Shusha Wingu</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="app-card p-4"><b class="text-sm block mb-2">Hali ya Usawazishaji</b>' +
+      '<div class="text-xs space-y-2">' +
+        '<div class="flex justify-between"><span class="c-mu">Hali:</span><b>' + esc(syncStatus) + '</b></div>' +
+        '<div class="flex justify-between"><span class="c-mu">Foleni (Pending):</span><b>' + (c.pendingQueue ? c.pendingQueue.length : 0) + '</b></div>' +
+        '<div class="flex justify-between"><span class="c-mu">Sync ya mwisho:</span><span>' + esc(c.lastSyncAt || "-") + '</span></div>' +
+        '<div class="flex justify-between"><span class="c-mu">Remote updated:</span><span>' + esc((c.lastRemoteUpdatedAt || "-").slice(0, 19)) + '</span></div>' +
+        '<div class="flex justify-between"><span class="c-mu">Local updated:</span><span>' + esc((S.meta.updatedAt || "-").slice(0, 19)) + '</span></div>' +
+        (c.lastError ? '<div class="p-2 rounded border border-[var(--bad)] c-bad break-all">' + esc(c.lastError) + '</div>' : '') +
+      '</div>' +
+      '<button type="button" class="btn-secondary mt-4" onclick="clearSyncQueue()">Futa Foleni ya Sync</button>' +
+    '</div>' +
+  '</div>';
+}
+
+// Analytics & Outlet P&L engine
+function getMonthSeries(fromM, toM) {
+  if (!fromM || !toM) { toM = monthKey(0); fromM = monthKey(-5); }
+  if (fromM > toM) { var tmp = fromM; fromM = toM; toM = tmp; }
+  var list = [], y = +fromM.slice(0, 4), m = +fromM.slice(5, 7), ey = +toM.slice(0, 4), em = +toM.slice(5, 7), g = 0;
+  while ((y < ey || (y === ey && m <= em)) && g < 36) {
+    list.push(y + "-" + ("0" + m).slice(-2));
+    m++; if (m > 12) { m = 1; y++; } g++;
+  }
+  return list;
+}
+function computeAnalytics(scopeId, fromM, toM) {
+  var months = getMonthSeries(fromM, toM), startIso = months[0] + "-01", last = months[months.length - 1], ly = +last.slice(0, 4), lm = +last.slice(5, 7);
+  var endIso = lm === 12 ? (ly + 1) + "-01-01" : ly + "-" + ("0" + (lm + 1)).slice(-2) + "-01";
+  var drugIds = scopeId === "ALL" ? S.drugs.map(function (d) { return d.id; }) : [scopeId];
+  var opening = 0, received = 0, issued = 0, adj = 0, stockVal = 0, riskVal = 0, byDest = {};
+  DEST.forEach(function (x) { byDest[x] = 0; });
+  drugIds.forEach(function (id) {
+    var d = drug(id); if (!d) return;
+    stockVal += stockValue(id);
+    batches(id).forEach(function (b) { if (b.expiry && days(b.expiry) <= 90) riskVal += b.qty * (b.unitCost || d.unitCost || 0); });
+    S.tx.filter(function (t) { return t.drug === id; }).forEach(function (t) {
+      var q = Number(t.qty) || 0;
+      if (t.date < startIso) { if (t.type === "in") opening += q; else if (t.type === "out") opening -= q; else if (t.type === "adj") opening += q; }
+      else if (t.date < endIso) {
+        if (t.type === "in") received += q;
+        else if (t.type === "out") { issued += q; byDest[DEST.indexOf(t.party) > -1 ? t.party : "Nyingine"] += q; }
+        else if (t.type === "adj") adj += q;
+      }
+    });
+  });
+  var series = months.map(function (mk) {
+    var sIso = mk + "-01", y = +mk.slice(0, 4), mo = +mk.slice(5, 7), eIso = mo === 12 ? (y + 1) + "-01-01" : y + "-" + ("0" + (mo + 1)).slice(-2) + "-01", rIn = 0, rOut = 0;
+    S.tx.forEach(function (t) { if (drugIds.indexOf(t.drug) === -1) return; if (t.date >= sIso && t.date < eIso) { if (t.type === "in") rIn += Number(t.qty) || 0; else if (t.type === "out") rOut += Number(t.qty) || 0; } });
+    return { month: mk, received: rIn, issued: rOut };
+  });
+  var avgOut = months.length ? issued / months.length : 0, curStock = drugIds.reduce(function (s, id) { return s + stock(id); }, 0);
+  return { months: months, opening: opening, received: received, issued: issued, adj: adj, closing: opening + received - issued + adj, avgOut: avgOut, mos: avgOut > 0 ? curStock / avgOut : null, stockVal: stockVal, riskVal: riskVal, byDest: byDest, series: series };
+}
+function matchesPeriod(dateStr, period, refValue) {
+  if (!dateStr) return false;
+  if (period === "day") return dateStr === refValue;
+  if (period === "year") return dateStr.slice(0, 4) === refValue;
+  return dateStr.slice(0, 7) === refValue;
+}
+function computeOutletPnL(period, refValue, outletFilter) {
+  var rows = S.dispensing.filter(function (r) { return matchesPeriod(r.date, period, refValue) && (!outletFilter || outletFilter === "ALL" || r.outlet === outletFilter); });
+  var revenue = 0, cogs = 0, discount = 0, qtyTotal = 0;
+  rows.forEach(function (r) { var q = Number(r.qty) || 0, sp = Number(r.sellPrice) || 0, uc = Number(r.unitCost) || 0, disc = Number(r.discount) || 0; qtyTotal += q; revenue += Math.max(0, q * sp - disc); cogs += q * uc; discount += disc; });
+  var wastageLoss = 0;
+  S.tx.forEach(function (t) {
+    if (t.type !== "adj" || (Number(t.qty) || 0) >= 0 || !matchesPeriod(t.date, period, refValue)) return;
+    var d = drug(t.drug); wastageLoss += Math.abs(Number(t.qty) || 0) * (Number(t.unitCost) || (d && Number(d.unitCost)) || 0);
+  });
+  var grossProfit = revenue - cogs, netProfit = grossProfit - wastageLoss, buckets = [];
+  if (period === "day") { var base = parseDayUTC(refValue) || parseDayUTC(today()); for (var i = -5; i <= 0; i++) { var k = new Date(base + i * 864e5).toISOString().slice(0, 10); buckets.push({ label: k.slice(5), key: k }); } }
+  else if (period === "year") { var y0 = +(refValue || yearKey()); for (var j = y0 - 5; j <= y0; j++) buckets.push({ label: String(j), key: String(j) }); }
+  else { var refM = refValue || monthKey(0), ym = +refM.slice(0, 4), mm = +refM.slice(5, 7); for (var k = -5; k <= 0; k++) { var dt = new Date(ym, mm - 1 + k, 1), mk = dt.getFullYear() + "-" + ("0" + (dt.getMonth() + 1)).slice(-2); buckets.push({ label: mk.slice(2), key: mk }); } }
+  var chartSeries = buckets.map(function (b) {
+    var rev = 0, cg = 0, loss = 0;
+    S.dispensing.forEach(function (r) { if (!matchesPeriod(r.date, period, b.key) || (outletFilter && outletFilter !== "ALL" && r.outlet !== outletFilter)) return; var q = Number(r.qty) || 0; rev += Math.max(0, q * (Number(r.sellPrice) || 0) - (Number(r.discount) || 0)); cg += q * (Number(r.unitCost) || 0); });
+    S.tx.forEach(function (t) { if (t.type !== "adj" || (Number(t.qty) || 0) >= 0 || !matchesPeriod(t.date, period, b.key)) return; var d = drug(t.drug); loss += Math.abs(Number(t.qty) || 0) * (Number(t.unitCost) || (d && Number(d.unitCost)) || 0); });
+    return { label: b.label, revenue: rev, cogs: cg, net: rev - cg - loss };
+  });
+  return { rows: rows, qtyTotal: qtyTotal, revenue: revenue, cogs: cogs, discount: discount, wastageLoss: wastageLoss, grossProfit: grossProfit, netProfit: netProfit, marginPct: revenue > 0 ? (netProfit / revenue) * 100 : 0, chartSeries: chartSeries };
+}
+function renderTrendSVG(series) {
+  var w = 640, h = 205, padL = 46, padR = 16, padT = 16, padB = 32, plotW = w - padL - padR, plotH = h - padT - padB;
+  var maxV = Math.max.apply(null, [1].concat(series.map(function (s) { return Math.max(s.received, s.issued); }))), n = series.length || 1;
+  var xPos = function (i) { return padL + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW); }, yPos = function (v) { return padT + plotH - (v / maxV) * plotH; };
+  var grid = [0, 0.5, 1].map(function (f) { var y = padT + plotH * (1 - f); return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (w - padR) + '" y2="' + y.toFixed(1) + '" stroke="var(--bd)" stroke-dasharray="3 3"/><text x="' + (padL - 6) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="10" fill="var(--mu)">' + Math.round(maxV * f) + '</text>'; }).join("");
+  var bars = series.map(function (s, i) { var x = xPos(i), bw = Math.min(18, Math.max(7, plotW / (n * 3.2))); return '<rect x="' + (x - bw - 1).toFixed(1) + '" y="' + yPos(s.received).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (padT + plotH - yPos(s.received)).toFixed(1) + '" fill="var(--ok)" opacity="0.65" rx="2"/><rect x="' + (x + 1).toFixed(1) + '" y="' + yPos(s.issued).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (padT + plotH - yPos(s.issued)).toFixed(1) + '" fill="var(--pr)" rx="2"/><text x="' + x.toFixed(1) + '" y="' + (h - 10) + '" text-anchor="middle" font-size="10" fill="var(--mu)">' + esc(s.month.slice(2)) + '</text>'; }).join("");
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" class="w-full h-auto">' + grid + bars + '</svg>';
+}
+function renderDestSVG(byDest) {
+  var w = 640, h = 190, padL = 95, padR = 24, padT = 10, padB = 14, maxV = Math.max.apply(null, [1].concat(DEST.map(function (k) { return byDest[k] || 0; }))), rowH = (h - padT - padB) / DEST.length;
+  var bars = DEST.map(function (k, i) { var v = byDest[k] || 0, bw = (v / maxV) * (w - padL - padR - 50), y = padT + i * rowH; return '<text x="' + (padL - 8) + '" y="' + (y + rowH * 0.65).toFixed(1) + '" text-anchor="end" font-size="11" fill="var(--tx)">' + esc(k) + '</text><rect x="' + padL + '" y="' + (y + 3).toFixed(1) + '" width="' + Math.max(0, bw).toFixed(1) + '" height="' + Math.max(6, rowH - 7).toFixed(1) + '" fill="var(--pr)" rx="3"/><text x="' + (padL + bw + 6).toFixed(1) + '" y="' + (y + rowH * 0.65).toFixed(1) + '" font-size="11" fill="var(--mu)">' + v + '</text>'; }).join("");
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" class="w-full h-auto">' + bars + '</svg>';
+}
+function renderPnLSVG(series) {
+  var w = 640, h = 205, padL = 54, padR = 16, padT = 16, padB = 32, plotW = w - padL - padR, plotH = h - padT - padB;
+  var vals = [1]; series.forEach(function (s) { vals.push(Math.abs(s.revenue), Math.abs(s.cogs), Math.abs(s.net)); });
+  var maxV = Math.max.apply(null, vals), n = series.length || 1;
+  var xPos = function (i) { return padL + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW); }, yPos = function (v) { return padT + plotH - (Math.max(0, v) / maxV) * plotH; };
+  var grid = [0, 0.5, 1].map(function (f) { var y = padT + plotH * (1 - f); return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (w - padR) + '" y2="' + y.toFixed(1) + '" stroke="var(--bd)" stroke-dasharray="3 3"/><text x="' + (padL - 6) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="10" fill="var(--mu)">' + fmtMoney(maxV * f) + '</text>'; }).join("");
+  var bars = series.map(function (s, i) { var x = xPos(i), bw = Math.min(16, Math.max(6, plotW / (n * 4.2))); return '<rect x="' + (x - bw * 1.5 - 2).toFixed(1) + '" y="' + yPos(s.revenue).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (padT + plotH - yPos(s.revenue)).toFixed(1) + '" fill="var(--pr)" rx="2"/><rect x="' + (x - bw * 0.5).toFixed(1) + '" y="' + yPos(s.cogs).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (padT + plotH - yPos(s.cogs)).toFixed(1) + '" fill="var(--warn)" rx="2"/><rect x="' + (x + bw * 0.5 + 2).toFixed(1) + '" y="' + yPos(s.net).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (padT + plotH - yPos(s.net)).toFixed(1) + '" fill="' + (s.net >= 0 ? "var(--ok)" : "var(--bad)") + '" rx="2"/><text x="' + x.toFixed(1) + '" y="' + (h - 10) + '" text-anchor="middle" font-size="10" fill="var(--mu)">' + esc(s.label) + '</text>'; }).join("");
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" class="w-full h-auto">' + grid + bars + '</svg>';
+}
+
+function saveDispensing() {
+  if (!canWrite()) return toast("Ruhusa hairuhusu");
+  var id = $("dp_drug").value, d = drug(id), q = Number($("dp_qty").value), sp = Math.max(0, Number($("dp_sp").value) || 0), disc = Math.max(0, Number($("dp_disc").value) || 0);
+  var outlet = $("dp_out").value, dt = $("dp_dt").value || today(), ref = ($("dp_ref").value || "").trim(), staff = ($("dp_st").value || (S.session && S.session.username) || "").trim();
+  if (!d || !q || q < 1) return toast("Chagua dawa na weka idadi");
+  var bs = batches(id).filter(function (b) { return !b.expiry || days(b.expiry) >= 0; });
+  var avgCost = d.unitCost || 0, batchLabel = (bs[0] && bs[0].batch) || "OUTLET";
+  if (bs.length) { var sumQ = bs.reduce(function (s, b) { return s + b.qty; }, 0), sumC = bs.reduce(function (s, b) { return s + b.qty * (b.unitCost || avgCost); }, 0); if (sumQ > 0) avgCost = sumC / sumQ; }
+  if ($("dp_deduct") && $("dp_deduct").checked) {
+    var avail = bs.reduce(function (s, b) { return s + b.qty; }, 0); if (q > avail) return toast("Stock ya FEFO haitoshi (" + avail + ")");
+    var left = q; bs.forEach(function (b) { if (left <= 0) return; var t = Math.min(left, b.qty); left -= t; S.tx.push({ id: uid(), drug: id, type: "out", kind: "dispense", date: dt, qty: t, batch: b.batch, expiry: b.expiry, unitCost: b.unitCost || avgCost, party: outlet, ref: ref || "DISP", staff: staff }); });
+  }
+  S.dispensing.push({ id: uid(), date: dt, outlet: outlet, drug: id, batch: batchLabel, qty: q, unitCost: avgCost, sellPrice: sp, discount: disc, ref: ref, staff: staff });
+  logAudit("Dispense Sale", d.name + " x" + q + " @ " + sp + " (" + outlet + ")"); toast("Mauzo yamehifadhiwa"); render();
+}
+function importDispensing() {
+  if (!canWrite()) return toast("Ruhusa hairuhusu");
+  var lines = ($("dp_csv").value || "").split(/\r?\n/).map(function (l) { return l.split(/\t|,/).map(function (c) { return c.trim(); }); }).filter(function (r) { return r.join(""); }).filter(function (r, i) { return !(i === 0 && /date|tarehe|outlet/i.test(r[0])); });
+  var ok = 0, bad = 0;
+  lines.forEach(function (r) {
+    var dt = nd(r[0] || "") || today(), outlet = DEST.indexOf(r[1]) > -1 ? r[1] : "EMD";
+    var d = S.drugs.find(function (x) { return x.name.toLowerCase() === (r[2] || "").toLowerCase() && (!r[3] || x.strength.toLowerCase() === r[3].toLowerCase()); });
+    var q = Number(r[4]), sp = Number(r[5]), disc = Number(r[6]) || 0;
+    if (!d || !(q > 0) || isNaN(sp)) { bad++; return; }
+    S.dispensing.push({ id: uid(), date: dt, outlet: outlet, drug: d.id, batch: "IMP", qty: q, unitCost: d.unitCost || 0, sellPrice: sp, discount: disc, ref: r[7] || "IMP", staff: "Import" }); ok++;
+  });
+  logAudit("Import Dispensing", "Zimeingizwa: " + ok + ", zimeshindwa: " + bad); $("dp_imp_res").textContent = "Zimeingizwa: " + ok + ". Zimeshindwa: " + bad; render();
+}
+
+function vAnalytics() {
+  if (!S.drugs.length) return empty();
+  var scope = window.anaScope || "ALL", mode = window.anaMode || "multi", toM = window.anaTo || monthKey(0), fromM = mode === "single" ? toM : (window.anaFrom || monthKey(-5));
+  var an = computeAnalytics(scope, fromM, toM);
+  var pnlPeriod = window.pnlPeriod || "month", pnlRef = window.pnlRef || (pnlPeriod === "day" ? today() : (pnlPeriod === "year" ? yearKey() : monthKey(0))), pnlOutlet = window.pnlOutlet || "ALL";
+  var pnl = computeOutletPnL(pnlPeriod, pnlRef, pnlOutlet);
+  var scopeTitle = scope === "ALL" ? "Store yote nzima (" + S.drugs.length + " dawa)" : dname(drug(scope) || { name: "?" });
+  var reportRows = [["Scope", "Kipindi", "Opening", "Received", "Issued", "Adj", "Closing", "Avg_Issued/Mo", "MOS", "Stock_Value", "Expiry_Risk_Value"], [scopeTitle, fromM + " .. " + toM, an.opening, an.received, an.issued, an.adj, an.closing, an.avgOut.toFixed(1), an.mos === null ? "-" : an.mos.toFixed(1), an.stockVal, an.riskVal]];
+  var pnlCsv = [["Date", "Outlet", "Drug", "Qty", "UnitCost", "SellPrice", "Discount", "Revenue", "COGS", "GrossProfit", "Ref", "Staff"]].concat(pnl.rows.map(function (r) { var d = drug(r.drug), rev = Math.max(0, r.qty * r.sellPrice - (r.discount || 0)), cg = r.qty * r.unitCost; return [r.date, r.outlet, d ? dname(d) : r.drug, r.qty, r.unitCost, r.sellPrice, r.discount || 0, rev, cg, rev - cg, r.ref || "", r.staff || ""]; }));
+  var pnlInput = pnlPeriod === "day" ? '<input type="date" class="app-input" value="' + esc(pnlRef) + '" onchange="window.pnlRef=this.value||today();render()">' : (pnlPeriod === "year" ? '<input type="number" min="2020" max="2099" class="app-input" value="' + esc(pnlRef) + '" onchange="window.pnlRef=this.value||yearKey();render()">' : '<input type="month" class="app-input" value="' + esc(pnlRef) + '" onchange="window.pnlRef=this.value||monthKey(0);render()">');
+  return '<div class="app-card p-4 no-print"><b class="text-sm block mb-2">Vigezo vya Uchambuzi wa Stock &amp; Ripoti Maalum</b><div class="grid grid-cols-1 sm:grid-cols-4 gap-3"><div><label class="text-xs c-mu block mb-1">Dawa / Scope</label><select class="app-select" onchange="window.anaScope=this.value;render()"><option value="ALL"' + (scope === "ALL" ? " selected" : "") + '>Store yote nzima</option>' + opts(scope) + '</select></div><div><label class="text-xs c-mu block mb-1">Kipindi</label><select class="app-select" onchange="window.anaMode=this.value;render()"><option value="multi"' + (mode === "multi" ? " selected" : "") + '>Miezi mingi</option><option value="single"' + (mode === "single" ? " selected" : "") + '>Mwezi mmoja</option></select></div><div><label class="text-xs c-mu block mb-1">Kuanzia</label><input type="month" class="app-input" ' + (mode === "single" ? "disabled" : "") + ' value="' + fromM + '" onchange="window.anaFrom=this.value||window.anaFrom;render()"></div><div><label class="text-xs c-mu block mb-1">Hadi</label><input type="month" class="app-input" value="' + toM + '" onchange="window.anaTo=this.value||window.anaTo;if(window.anaMode===\'single\')window.anaFrom=window.anaTo;render()"></div></div></div>' +
+  '<div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 mt-3"><div class="app-card p-3"><b class="text-lg block">' + an.opening + '</b><span class="text-xs c-mu">Opening</span></div><div class="app-card p-3"><b class="text-lg block c-ok">' + an.received + '</b><span class="text-xs c-mu">Imepokelewa</span></div><div class="app-card p-3"><b class="text-lg block c-pr">' + an.issued + '</b><span class="text-xs c-mu">Imetoka</span></div><div class="app-card p-3"><b class="text-lg block">' + an.closing + '</b><span class="text-xs c-mu">Closing</span></div><div class="app-card p-3"><b class="text-lg block">' + an.avgOut.toFixed(1) + '</b><span class="text-xs c-mu">Wastani/mwezi</span></div><div class="app-card p-3"><b class="text-lg block">' + (an.mos === null ? "-" : an.mos.toFixed(1) + " mo") + '</b><span class="text-xs c-mu">MOS</span></div></div>' +
+  '<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mt-3"><div class="app-card p-4"><div class="flex items-center justify-between mb-2"><b class="text-sm">Mwenendo: Imeingia vs Imetoka</b><span class="text-xs c-mu"><span class="c-ok">■</span> In · <span class="c-pr">■</span> Out</span></div>' + renderTrendSVG(an.series) + '</div><div class="app-card p-4"><b class="text-sm block mb-2">Mgawanyo wa Utoaji kwa Unit</b>' + renderDestSVG(an.byDest) + '</div></div>' +
+  '<div class="app-card p-4 mt-3"><div class="flex flex-wrap items-center justify-between gap-2 mb-2"><b class="text-sm">Ripoti Maalum · ' + esc(scopeTitle) + ' (' + esc(fromM) + ' → ' + esc(toM) + ')</b><div class="flex gap-2 no-print"><button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg border border-[var(--pr)] c-pr text-xs font-semibold cursor-pointer">Chapisha</button><button type="button" onclick="downloadFile(\'uchambuzi-\'+window.anaScope+\'-\'+fromM+\'-\'+toM+\'.csv\',toCSV(reportRows),\'text/csv;charset=utf-8\')" class="px-3 py-1.5 rounded-lg bg-[var(--pr)] text-[var(--bg)] text-xs font-semibold cursor-pointer">Pakua CSV</button></div></div><div class="overflow-x-auto"><table><thead><tr><th>Mwezi</th><th>Imeingia</th><th>Imetoka</th><th>Net Flow</th></tr></thead><tbody>' + an.series.map(function (s) { var n = s.received - s.issued; return '<tr><td>' + esc(s.month) + '</td><td>' + s.received + '</td><td>' + s.issued + '</td><td><b>' + (n >= 0 ? "+" : "") + n + '</b></td></tr>'; }).join("") + '</tbody></table></div></div>' +
+  '<div class="app-card p-4 mt-5"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div><b class="text-base block">Mapato na Hasara ya Outlet (Revenue &amp; P&amp;L)</b><span class="text-xs c-mu">Weka data ya dawa zilizotolewa kwa wagonjwa kwa Siku, Mwezi, au Mwaka</span></div><button type="button" onclick="downloadFile(\'mapato-hasara-\'+pnlPeriod+\'-\'+pnlRef+\'.csv\',toCSV(pnlCsv),\'text/csv;charset=utf-8\')" class="px-3 py-1.5 rounded-lg bg-[var(--pr)] text-[var(--bg)] text-xs font-semibold cursor-pointer no-print">Pakua P&amp;L CSV</button></div>' +
+    '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3 no-print"><div><label class="text-xs c-mu block mb-1">Kipindi</label><select class="app-select" onchange="window.pnlPeriod=this.value;window.pnlRef=this.value===\'day\'?today():(this.value===\'year\'?yearKey():monthKey(0));render()"><option value="day"' + (pnlPeriod === "day" ? " selected" : "") + '>Siku</option><option value="month"' + (pnlPeriod === "month" ? " selected" : "") + '>Mwezi</option><option value="year"' + (pnlPeriod === "year" ? " selected" : "") + '>Mwaka</option></select></div><div><label class="text-xs c-mu block mb-1">Chagua Kipindi</label>' + pnlInput + '</div><div><label class="text-xs c-mu block mb-1">Outlet</label><select class="app-select" onchange="window.pnlOutlet=this.value;render()"><option value="ALL">Zote</option>' + DEST.map(function (x) { return '<option value="' + x + '"' + (pnlOutlet === x ? " selected" : "") + '>' + x + '</option>'; }).join("") + '</select></div></div>' +
+    '<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"><div class="app-card p-3"><b class="text-lg block c-ok">' + fmtMoney(pnl.revenue) + '</b><span class="text-xs c-mu">Mapato</span></div><div class="app-card p-3"><b class="text-lg block c-warn">' + fmtMoney(pnl.cogs) + '</b><span class="text-xs c-mu">COGS</span></div><div class="app-card p-3"><b class="text-lg block ' + (pnl.grossProfit >= 0 ? "c-ok" : "c-bad") + '">' + fmtMoney(pnl.grossProfit) + '</b><span class="text-xs c-mu">Faida/Hasara Ghafi</span></div><div class="app-card p-3"><b class="text-lg block c-bad">' + fmtMoney(pnl.wastageLoss) + '</b><span class="text-xs c-mu">Hasara Expiry/Adj</span></div><div class="app-card p-3"><b class="text-lg block ' + (pnl.netProfit >= 0 ? "c-ok" : "c-bad") + '">' + (pnl.netProfit >= 0 ? "+" : "") + fmtMoney(pnl.netProfit) + '</b><span class="text-xs c-mu">Net P&amp;L</span></div><div class="app-card p-3"><b class="text-lg block">' + pnl.marginPct.toFixed(1) + '%</b><span class="text-xs c-mu">Margin</span></div></div>' +
+    '<div class="app-card p-3.5 mt-3"><div class="flex items-center justify-between mb-2"><b class="text-xs">Grafu ya Mapato vs COGS vs Net P&amp;L</b><span class="text-xs c-mu"><span class="c-pr">■</span> Mapato · <span class="c-warn">■</span> COGS · <span class="c-ok">■</span> Net</span></div>' + renderPnLSVG(pnl.chartSeries) + '</div>' +
+    '<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mt-3 no-print"><div class="app-card p-3.5"><b class="text-xs block mb-2">Rekodi Mauzo ya Mgonjwa</b><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><div><label class="text-xs c-mu block mb-1">Tarehe</label><input id="dp_dt" type="date" class="app-input" value="' + today() + '"></div><div><label class="text-xs c-mu block mb-1">Outlet</label><select id="dp_out" class="app-select">' + DEST.map(function (x) { return '<option>' + x + '</option>'; }).join("") + '</select></div></div><div class="mt-2"><label class="text-xs c-mu block mb-1">Dawa</label><select id="dp_drug" class="app-select" onchange="$(\'dp_sp\').value=(drug(this.value)&&drug(this.value).sellPrice)||0">' + opts() + '</select></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-2"><div><label class="text-xs c-mu block mb-1">Idadi</label><input id="dp_qty" type="number" min="1" class="app-input"></div><div><label class="text-xs c-mu block mb-1">Bei ya kuuza</label><input id="dp_sp" type="number" min="0" step="0.01" class="app-input" value="' + ((S.drugs[0] && S.drugs[0].sellPrice) || 0) + '"></div><div><label class="text-xs c-mu block mb-1">Punguzo</label><input id="dp_disc" type="number" min="0" step="0.01" class="app-input" value="0"></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2"><div><label class="text-xs c-mu block mb-1">Risiti / Ref</label><input id="dp_ref" class="app-input"></div><div><label class="text-xs c-mu block mb-1">Staff</label><input id="dp_st" class="app-input" value="' + esc((S.session && S.session.username) || "") + '"></div></div><label class="flex items-center gap-2 text-xs mt-3 cursor-pointer"><input id="dp_deduct" type="checkbox"> Punguza stock ya Store kiotomatiki (FEFO)</label><button type="button" class="btn-primary mt-3" onclick="saveDispensing()">Hifadhi Mauzo</button></div><div class="app-card p-3.5"><b class="text-xs block mb-1">Ingiza Mauzo (CSV/TSV)</b><p class="text-xs c-mu mb-2">Safu: Tarehe, Outlet, Dawa, Strength, Idadi, SellPrice, Discount, Ref</p><textarea id="dp_csv" rows="6" class="app-textarea" placeholder="' + today() + ', EMD, Paracetamol, 500mg, 50, 100, 0, RCP-10"></textarea><button type="button" class="btn-secondary mt-2.5" onclick="importDispensing()">Ingiza Mauzo</button><div id="dp_imp_res" class="text-xs c-mu mt-2"></div></div></div>' +
+    '<div class="overflow-x-auto mt-3"><table><thead><tr><th>Tarehe</th><th>Outlet</th><th>Dawa</th><th>Qty</th><th>COGS/u</th><th>Sell/u</th><th>Disc</th><th>Mapato</th><th>Faida/Hasara</th><th>Ref</th></tr></thead><tbody>' + (pnl.rows.length ? pnl.rows.slice().reverse().map(function (r) { var d = drug(r.drug), rev = Math.max(0, r.qty * r.sellPrice - (r.discount || 0)), cg = r.qty * r.unitCost, pf = rev - cg; return '<tr><td>' + esc(r.date) + '</td><td>' + esc(r.outlet) + '</td><td>' + esc(d ? dname(d) : "?") + '</td><td>' + r.qty + '</td><td>' + fmtMoney(r.unitCost) + '</td><td>' + fmtMoney(r.sellPrice) + '</td><td>' + fmtMoney(r.discount || 0) + '</td><td><b>' + fmtMoney(rev) + '</b></td><td class="' + (pf >= 0 ? "c-ok" : "c-bad") + '"><b>' + (pf >= 0 ? "+" : "") + fmtMoney(pf) + '</b></td><td>' + esc(r.ref || "") + '</td></tr>'; }).join("") : '<tr><td colspan="10" class="c-mu">Hakuna mauzo katika kipindi hiki.</td></tr>') + '</tbody></table></div>' +
+  '</div>';
+}
+
+function vStock() {
+  if (!S.drugs.length) return empty();
+  return '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 no-print"><input id="q" class="app-input" placeholder="Tafuta dawa au code..." oninput="fil()"><select id="fSt" class="app-select" onchange="fil()"><option value="">Hali zote</option><option value="Sawa">Sawa</option><option value="Stock chini">Stock chini</option><option value="Inakaribia expiry">Inakaribia expiry</option><option value="Imeisha muda">Imeisha muda</option><option value="Imeisha stoo">Imeisha stoo</option></select></div><div class="app-card p-3 mt-3"><div class="overflow-x-auto"><table id="tb"><thead><tr><th>Dawa</th><th>Stock</th><th>AMC (3m)</th><th>MOS</th><th>ROP</th><th>Cost/u</th><th>Sell/u</th><th>Thamani</th><th>Hali</th></tr></thead><tbody>' + S.drugs.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (d) { var st = status(d), a = amc(d.id, 3), m = mos(d.id), rop = dynamicReorder(d); return '<tr data-n="' + esc(dname(d).toLowerCase()) + '" data-s="' + esc(st[0]) + '"><td>' + esc(dname(d)) + '</td><td><b>' + stock(d.id) + '</b></td><td>' + a.toFixed(1) + '</td><td>' + (m === null ? "-" : m.toFixed(1)) + '</td><td>' + rop + '</td><td>' + fmtMoney(d.unitCost || 0) + '</td><td>' + fmtMoney(d.sellPrice || 0) + '</td><td>' + fmtMoney(stockValue(d.id)) + '</td><td>' + badge(st) + '</td></tr>'; }).join("") + '</tbody></table></div></div>';
+}
+function fil() { var q = ($("q") || { value: "" }).value.toLowerCase(), fs = ($("fSt") || { value: "" }).value; document.querySelectorAll("#tb tbody tr[data-n]").forEach(function (r) { r.style.display = (r.dataset.n.indexOf(q) > -1 && (!fs || r.dataset.s === fs)) ? "" : "none"; }); }
+function vDrug() {
+  return '<div class="app-card p-4"><b class="text-sm block mb-1">Sajili dawa mpya</b><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2"><div><label class="text-xs c-mu block mb-1">Jina</label><input id="n" class="app-input" placeholder="mf. Paracetamol"></div><div><label class="text-xs c-mu block mb-1">Code / SKU</label><input id="cd" class="app-input" placeholder="mf. MED-001"></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2"><div><label class="text-xs c-mu block mb-1">Formulation</label><select id="f" class="app-select">' + FORMS.map(function (x) { return '<option>' + x + '</option>'; }).join("") + '</select></div><div><label class="text-xs c-mu block mb-1">Strength</label><input id="s" class="app-input" placeholder="mf. 500mg"></div></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-2"><div><label class="text-xs c-mu block mb-1">Reorder</label><input id="r" class="app-input" type="number" min="0" value="50"></div><div><label class="text-xs c-mu block mb-1">Unit cost</label><input id="uc" class="app-input" type="number" min="0" step="0.01" value="0"></div><div><label class="text-xs c-mu block mb-1">Sell price</label><input id="sp" class="app-input" type="number" min="0" step="0.01" value="0"></div></div><button type="button" class="btn-primary mt-4" onclick="addDrug()">Hifadhi dawa</button></div>' +
+  (S.drugs.length ? '<div class="app-card p-4 mt-3"><b class="text-sm block mb-2">Dawa zilizosajiliwa (' + S.drugs.length + ')</b><div class="overflow-x-auto"><table><thead><tr><th>Dawa</th><th>Cost/u</th><th>Sell/u</th><th>Stock</th><th>Hatua</th></tr></thead><tbody>' + S.drugs.map(function (d) { var u = S.tx.some(function (t) { return t.drug === d.id; }); return '<tr><td>' + esc(dname(d)) + '</td><td>' + fmtMoney(d.unitCost || 0) + '</td><td>' + fmtMoney(d.sellPrice || 0) + '</td><td>' + stock(d.id) + '</td><td>' + (u ? '<span class="c-mu text-xs">Ina miamala</span>' : '<button type="button" class="px-2.5 py-1 rounded border border-[var(--bd)] c-bad text-xs cursor-pointer" onclick="delDrug(\'' + d.id + '\')">Futa</button>') + '</td></tr>'; }).join("") + '</tbody></table></div></div>' : '');
+}
+function addDrug() {
+  if (!canWrite()) return toast("Ruhusa hairuhusu");
+  var n = $("n").value.trim(), s = $("s").value.trim(), f = $("f").value, cd = $("cd").value.trim();
+  if (!n || !s) return toast("Weka jina na strength");
+  if (S.drugs.some(function (d) { return d.name.toLowerCase() === n.toLowerCase() && d.strength.toLowerCase() === s.toLowerCase() && d.form === f; })) return toast("Dawa hii ipo tayari");
+  var obj = { id: uid(), code: cd, name: n, form: f, strength: s, reorder: Math.max(0, +$("r").value || 0), unitCost: Math.max(0, +$("uc").value || 0), sellPrice: Math.max(0, +$("sp").value || 0) };
+  S.drugs.push(obj); logAudit("Register Drug", dname(obj)); toast("Imehifadhiwa"); render();
+}
+function delDrug(id) {
+  if (!canManageUsers()) return toast("Pharmacist/Admin pekee");
+  if (S.tx.some(function (t) { return t.drug === id; })) return toast("Haiwezi kufutwa: ina miamala");
+  askConfirm("Futa dawa hii?", function () { var d = drug(id); S.drugs = S.drugs.filter(function (x) { return x.id !== id; }); logAudit("Delete Drug", d ? dname(d) : id); toast("Imefutwa"); render(); });
+}
+function vIn() {
+  if (!S.drugs.length) return empty();
+  return '<div class="app-card p-4"><b class="text-sm block mb-2">Pokea dawa (Receive)</b><label class="text-xs c-mu block mb-1">Dawa</label><select id="d" class="app-select">' + opts() + '</select><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2"><div><label class="text-xs c-mu block mb-1">Tarehe</label><input id="dt" class="app-input" type="date" value="' + today() + '"></div><div><label class="text-xs c-mu block mb-1">Idadi</label><input id="q" class="app-input" type="number" min="1"></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2"><div><label class="text-xs c-mu block mb-1">Batch No.</label><input id="b" class="app-input"></div><div><label class="text-xs c-mu block mb-1">Expiry date</label><input id="e" class="app-input" type="date"></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2"><div><label class="text-xs c-mu block mb-1">Unit cost</label><input id="uc" class="app-input" type="number" min="0" step="0.01" value="0"></div><div><label class="text-xs c-mu block mb-1">Chanzo</label><select id="src" class="app-select" onchange="$(\'vn\').classList.toggle(\'hidden\',this.value!==\'Mzabuni\')"><option>MSD</option><option>Mzabuni</option><option>Msaada/Donation</option><option>Return kutoka unit</option></select></div></div><div id="vn" class="hidden mt-2"><label class="text-xs c-mu block mb-1">Jina la mzabuni</label><input id="vv" class="app-input"></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2"><div><label class="text-xs c-mu block mb-1">Invoice / Folio</label><input id="rf" class="app-input"></div><div><label class="text-xs c-mu block mb-1">Staff</label><input id="st" class="app-input" value="' + esc((S.session && S.session.username) || "") + '"></div></div><button type="button" class="btn-primary mt-4" onclick="recv()">Hifadhi mapokezi</button></div>';
+}
+function recv() {
+  if (!canWrite()) return toast("Ruhusa hairuhusu");
+  var q = +$("q").value, b = $("b").value.trim(), e = $("e").value, uc = Math.max(0, +$("uc").value || 0);
+  if (!q || q < 1 || !b || !e) return toast("Kamilisha idadi, batch na expiry");
+  var p = $("src").value; if (p === "Mzabuni" && $("vv").value.trim()) p = "Mzabuni: " + $("vv").value.trim();
+  var id = $("d").value;
+  S.tx.push({ id: uid(), drug: id, type: "in", kind: "receive", date: $("dt").value || today(), qty: q, batch: b, expiry: e, unitCost: uc, party: p, ref: $("rf").value.trim(), staff: $("st").value.trim() });
+  var d = drug(id); if (d && uc > 0) d.unitCost = uc;
+  logAudit("Receive Drug", (d ? d.name : id) + " +" + q + " (" + b + ")"); toast("Imepokelewa"); render();
+}
+function vOut() {
+  if (!S.drugs.length) return empty();
+  return '<div class="app-card p-4"><b class="text-sm block mb-2">Toa dawa (Issue · FEFO)</b><label class="text-xs c-mu block mb-1">Dawa</label><select id="d" class="app-select" onchange="av()">' + opts() + '</select><div id="av" class="text-xs c-mu mt-2"></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2"><div><label class="text-xs c-mu block mb-1">Tarehe</label><input id="dt" class="app-input" type="date" value="' + today() + '"></div><div><label class="text-xs c-mu block mb-1">Idadi</label><input id="q" class="app-input" type="number" min="1"></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2"><div><label class="text-xs c-mu block mb-1">Kwenda</label><select id="dst" class="app-select">' + DEST.map(function (x) { return '<option>' + x + '</option>'; }).join("") + '</select></div><div><label class="text-xs c-mu block mb-1">Voucher No.</label><input id="rf" class="app-input"></div></div><div class="mt-2"><label class="text-xs c-mu block mb-1">Staff</label><input id="st" class="app-input" value="' + esc((S.session && S.session.username) || "") + '"></div><button type="button" class="btn-primary mt-4" onclick="issue()">Toa dawa</button></div>';
+}
+function av() { var d = $("d"); if (!d || !$("av")) return; var bs = batches(d.value); $("av").innerHTML = bs.length ? "Zilizopo: " + bs.map(function (b) { return esc(b.batch) + " (" + b.qty + ", exp " + esc(b.expiry) + (days(b.expiry) < 0 ? " - IMEISHA" : "") + ")"; }).join(" · ") : "Hakuna stock."; }
+function issue() {
+  if (!canWrite()) return toast("Ruhusa hairuhusu");
+  var id = $("d").value, q = +$("q").value; if (!q || q < 1) return toast("Weka idadi");
+  var bs = batches(id).filter(function (b) { return !b.expiry || days(b.expiry) >= 0; });
+  var tot = bs.reduce(function (s, b) { return s + b.qty; }, 0); if (q > tot) return toast("Stock haitoshi: " + tot);
+  var left = q, dst = $("dst").value, dt = $("dt").value || today(), rf = $("rf").value.trim(), st = $("st").value.trim();
+  bs.forEach(function (b) { if (left <= 0) return; var t = Math.min(left, b.qty); left -= t; S.tx.push({ id: uid(), drug: id, type: "out", kind: "issue", date: dt, qty: t, batch: b.batch, expiry: b.expiry, unitCost: b.unitCost || 0, party: dst, ref: rf, staff: st }); });
+  var d = drug(id); logAudit("Issue Drug", (d ? d.name : id) + " -" + q + " -> " + dst); toast("Imetolewa"); render();
+}
+function vCount() {
+  if (!S.drugs.length) return empty();
+  var hist = S.counts.slice().reverse().map(function (c) { var d = drug(c.drug); return '<tr><td>' + esc(c.date) + '</td><td>' + esc(d ? dname(d) : "?") + '</td><td>' + c.systemQty + '</td><td>' + c.physicalQty + '</td><td><b>' + (c.diff >= 0 ? "+" : "") + c.diff + '</b></td><td>' + esc(c.reason) + '</td><td>' + esc(c.staff || "") + '</td></tr>'; }).join("");
+  return '<div class="app-card p-4"><b class="text-sm block mb-2">Stock Take &amp; Reconciliation</b><label class="text-xs c-mu block mb-1">Dawa</label><select id="cd_d" class="app-select" onchange="syncSys()">' + opts() + '</select><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2"><div><label class="text-xs c-mu block mb-1">Tarehe</label><input id="cd_dt" class="app-input" type="date" value="' + today() + '"></div><div><label class="text-xs c-mu block mb-1">Stock ya mfumo</label><input id="cd_sys" class="app-input" type="number" readonly></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2"><div><label class="text-xs c-mu block mb-1">Idadi halisi</label><input id="cd_phy" class="app-input" type="number" min="0"></div><div><label class="text-xs c-mu block mb-1">Sababu</label><select id="cd_rs" class="app-select"><option>Expiry / Quarantine</option><option>Breakage / Damage</option><option>Dispensing error</option><option>Missing voucher</option><option>Opening reconciliation</option></select></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2"><div><label class="text-xs c-mu block mb-1">Batch</label><input id="cd_b" class="app-input"></div><div><label class="text-xs c-mu block mb-1">Staff</label><input id="cd_st" class="app-input" value="' + esc((S.session && S.session.username) || "") + '"></div></div><button type="button" class="btn-primary mt-4" onclick="saveCount()">Hifadhi &amp; rekebisha</button></div><div class="app-card p-4 mt-3"><b class="text-sm block mb-2">Historia ya Stock Take</b><div class="overflow-x-auto"><table><thead><tr><th>Tarehe</th><th>Dawa</th><th>Mfumo</th><th>Halisi</th><th>Tofauti</th><th>Sababu</th><th>Staff</th></tr></thead><tbody>' + (hist || '<tr><td colspan="7" class="c-mu">Hakuna rekodi.</td></tr>') + '</tbody></table></div></div>';
+}
+function syncSys() { var el = $("cd_d"), out = $("cd_sys"); if (el && out) out.value = stock(el.value); }
+function saveCount() {
+  if (!canWrite()) return toast("Ruhusa hairuhusu");
+  var id = $("cd_d").value, sys = stock(id), phy = Number($("cd_phy").value); if (isNaN(phy) || phy < 0) return toast("Weka idadi halisi");
+  var diff = phy - sys, dt = $("cd_dt").value || today(), rs = $("cd_rs").value, b = $("cd_b").value.trim() || "ADJ", st = $("cd_st").value.trim();
+  S.counts.push({ id: uid(), drug: id, date: dt, systemQty: sys, physicalQty: phy, diff: diff, reason: rs, staff: st });
+  if (diff !== 0) S.tx.push({ id: uid(), drug: id, type: "adj", kind: "adjustment", date: dt, qty: diff, batch: b, expiry: "", unitCost: (drug(id) && drug(id).unitCost) || 0, party: "Adjustment: " + rs, ref: "STK-" + dt, staff: st });
+  var d = drug(id); logAudit("Stock Take", (d ? d.name : id) + " diff=" + diff + " (" + rs + ")"); toast("Stock take imehifadhiwa"); render();
+}
+function vBin() {
+  if (!S.drugs.length) return empty();
+  var id = window.binId || S.drugs[0].id; window.binId = id; var run = 0;
+  var h = S.tx.filter(function (t) { return t.drug === id; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.id < b.id ? -1 : 1; }).map(function (t) {
+    var inQ = t.type === "in" ? t.qty : (t.type === "adj" && t.qty > 0 ? t.qty : 0), outQ = t.type === "out" ? t.qty : (t.type === "adj" && t.qty < 0 ? Math.abs(t.qty) : 0);
+    run += inQ - outQ;
+    return '<tr><td>' + esc(t.date) + '</td><td>' + esc(t.ref) + '</td><td>' + esc(t.party) + '</td><td>' + esc(t.batch) + '</td><td>' + (inQ || "") + '</td><td>' + (outQ || "") + '</td><td><b>' + run + '</b></td><td>' + esc(t.staff || "") + '</td></tr>';
+  }).join("");
+  return '<div class="app-card p-4 no-print"><div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end"><div class="sm:col-span-2"><label class="text-xs c-mu block mb-1">Chagua dawa</label><select class="app-select" onchange="window.binId=this.value;render()">' + opts(id) + '</select></div><div><button type="button" class="btn-secondary" onclick="window.print()">Chapisha Bin Card</button></div></div></div><div class="app-card p-4 mt-3"><b class="text-sm block mb-2">Bin Card · ' + esc(dname(drug(id) || { name: "?" })) + '</b><div class="overflow-x-auto"><table><thead><tr><th>Tarehe</th><th>Ref</th><th>Chanzo/Kwenda/Adj</th><th>Batch</th><th>Imeingia</th><th>Imetoka</th><th>Salio</th><th>Staff</th></tr></thead><tbody>' + (h || '<tr><td colspan="8" class="c-mu">Hakuna miamala.</td></tr>') + '</tbody></table></div></div>';
+}
+function repData(m) {
+  var s = m + "-01", y = +m.slice(0, 4), mo = +m.slice(5, 7), e = mo === 12 ? (y + 1) + "-01-01" : y + "-" + ("0" + (mo + 1)).slice(-2) + "-01";
+  var head = ["Dawa", "Opening", "Imepokelewa", "Jumla imetoka"].concat(DEST, ["Adj", "Closing"]);
+  var rows = S.drugs.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (d) {
+    var op = 0, ri = 0, out = 0, adj = 0, bd = {}; DEST.forEach(function (x) { bd[x] = 0; });
+    S.tx.filter(function (t) { return t.drug === d.id; }).forEach(function (t) {
+      var q = Number(t.qty) || 0;
+      if (t.date < s) { if (t.type === "in") op += q; else if (t.type === "out") op -= q; else if (t.type === "adj") op += q; }
+      else if (t.date < e) { if (t.type === "in") ri += q; else if (t.type === "out") { out += q; bd[DEST.indexOf(t.party) > -1 ? t.party : "Nyingine"] += q; } else if (t.type === "adj") adj += q; }
+    });
+    return [dname(d), op, ri, out].concat(DEST.map(function (x) { return bd[x]; }), [adj, op + ri - out + adj]);
+  });
+  return [head].concat(rows);
+}
+function tsv(a) { return a.map(function (r) { return r.join("\t"); }).join("\n"); }
+function toCSV(a) { return a.map(function (r) { return r.map(function (c) { var s = String(c == null ? "" : c).replace(/"/g, '""'); return /[",\n]/.test(s) ? '"' + s + '"' : s; }).join(","); }).join("\n"); }
+function downloadFile(name, content, mime) {
+  var blob = new Blob([content], { type: mime }), url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+}
+function cp(id) { var t = $(id); if (!t) return; t.select(); try { document.execCommand("copy"); } catch (e) {} toast("Imenakiliwa"); }
+function vRep() {
+  if (!S.drugs.length) return empty();
+  var m = window.repM || today().slice(0, 7); window.repM = m; var a = repData(m);
+  return '<div class="app-card p-4 no-print"><label class="text-xs c-mu block mb-1">Chagua mwezi</label><input type="month" class="app-input" value="' + m + '" onchange="window.repM=this.value||window.repM;render()"></div><div class="app-card p-3 mt-3"><div class="overflow-x-auto"><table><thead><tr>' + a[0].map(function (h) { return '<th>' + esc(h) + '</th>'; }).join("") + '</tr></thead><tbody>' + a.slice(1).map(function (r) { return '<tr>' + r.map(function (c, i) { return '<td>' + (i ? '<b>' + c + '</b>' : esc(c)) + '</td>'; }).join("") + '</tr>'; }).join("") + '</tbody></table></div></div><div class="app-card p-4 mt-3 no-print"><b class="text-sm block mb-2">Peleka Excel</b><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><button type="button" class="btn-secondary" onclick="downloadFile(\'ripoti-\'+m+\'.csv\',toCSV(repData(\'' + m + '\')),\'text/csv;charset=utf-8\')">Pakua CSV</button><button type="button" class="btn-primary" onclick="cp(\'rx\')">Nakili TSV</button></div><textarea id="rx" rows="4" readonly class="app-textarea mt-3">' + esc(tsv(a)) + '</textarea></div>';
+}
+function parseRows(id) { return $(id).value.split(/\r?\n/).map(function (l) { return l.split(/\t|,/).map(function (c) { return c.trim(); }); }).filter(function (r) { return r.join(""); }).filter(function (r, i) { return !(i === 0 && /jina|name|dawa|code/i.test(r[0])); }); }
+function nd(s) { if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s; var m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/); return m ? m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2) : ""; }
+function findDrug(n, s, f) { return S.drugs.find(function (d) { var ok = d.name.toLowerCase() === n.toLowerCase() && d.strength.toLowerCase() === s.toLowerCase(); return f ? ok && d.form.toLowerCase() === f.toLowerCase() : ok; }); }
+function impD() {
+  if (!canWrite()) return toast("Ruhusa hairuhusu");
+  var ok = 0, sk = 0; parseRows("t1").forEach(function (r) { if (!r[0] || !r[2]) { sk++; return; } var f = FORMS.find(function (x) { return x.toLowerCase() === (r[1] || "").toLowerCase(); }) || "Nyingine"; if (findDrug(r[0], r[2], f)) { sk++; return; } S.drugs.push({ id: uid(), code: "", name: r[0], form: f, strength: r[2], reorder: +r[3] || 0, unitCost: +r[4] || 0, sellPrice: +r[5] || 0 }); ok++; });
+  logAudit("Import Drugs", "Zimeingizwa: " + ok); $("r1").textContent = "Zimeingizwa: " + ok + ". Zimerukwa: " + sk;
+}
+function impS() {
+  if (!canWrite()) return toast("Ruhusa hairuhusu");
+  var ok = 0, bad = []; parseRows("t2").forEach(function (r) { var d = findDrug(r[0] || "", r[1] || ""), q = +r[4], e = nd(r[3] || ""), uc = +(r[5] || 0); if (!d || !r[2] || !e || !(q > 0)) { bad.push(r[0] || "?"); return; } S.tx.push({ id: uid(), drug: d.id, type: "in", kind: "opening", date: today(), qty: q, batch: r[2], expiry: e, unitCost: uc || d.unitCost || 0, party: "Opening balance", ref: "OPB", staff: "Import" }); ok++; });
+  if (ok > 0) S.checklist.openingDone = true;
+  logAudit("Import Opening", "Zimeingizwa: " + ok); $("r2").textContent = "Zimeingizwa: " + ok + (bad.length ? ". Hazikukubaliwa: " + bad.slice(0, 8).join(", ") : "");
+}
+function ex(k) {
+  if (k === 0) $("ex").value = tsv([["Code", "Dawa", "Formulation", "Strength", "Stock", "AMC_3m", "MOS", "ROP", "UnitCost", "SellPrice", "Value", "Hali"]].concat(S.drugs.map(function (d) { var a = amc(d.id, 3), m = mos(d.id); return [d.code || "", d.name, d.form, d.strength, stock(d.id), a.toFixed(1), m === null ? "" : m.toFixed(1), dynamicReorder(d), d.unitCost || 0, d.sellPrice || 0, stockValue(d.id), status(d)[0]]; })));
+  else $("ex").value = tsv([["Tarehe", "Dawa", "Aina", "Qty", "Batch", "Expiry", "UnitCost", "Chanzo/Kwenda", "Ref", "Staff"]].concat(S.tx.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).map(function (t) { var d = drug(t.drug) || { name: "?", strength: "" }; return [t.date, d.name + " " + d.strength, t.type, t.qty, t.batch, t.expiry || "", t.unitCost || 0, t.party, t.ref, t.staff || ""]; })));
+}
+function exportJSON() {
+  S.checklist.backupDone = true;
+  logAudit("Export Backup", "JSON backup downloaded");
+  downloadFile("store-ya-dawa-v5-backup-" + today() + ".json", JSON.stringify(S, null, 2), "application/json");
+  toast("Backup ya JSON imepakuliwa"); render();
+}
+function importJSON(ev) {
+  if (!canManageUsers()) return toast("Pharmacist/Admin pekee");
+  var file = ev.target.files && ev.target.files[0]; if (!file) return;
+  var fr = new FileReader();
+  fr.onload = function () {
+    try {
+      var parsed = JSON.parse(fr.result);
+      if (!Array.isArray(parsed.drugs) || !Array.isArray(parsed.tx)) return toast("Faili la JSON si sahihi");
+      S = normalizeState(Object.assign({}, parsed, { users: parsed.users && parsed.users.length ? parsed.users : S.users, auditLogs: S.auditLogs, session: S.session, requireLogin: S.requireLogin, cloud: S.cloud }));
+      logAudit("Restore Backup", "Restored from " + file.name); toast("Backup imerejeshwa"); render();
+    } catch (e) { toast("Imeshindwa kusoma JSON"); }
+  };
+  fr.readAsText(file);
+}
+function vXl() {
+  return '<div class="app-card p-4"><b class="text-sm block">1. Ingiza orodha ya dawa</b><p class="text-xs c-mu mt-1">Safu: Jina, Formulation, Strength, Reorder, UnitCost, SellPrice.</p><textarea id="t1" rows="3" class="app-textarea mt-2" placeholder="Paracetamol, Tablet, 500mg, 100, 35, 100"></textarea><button type="button" class="btn-primary mt-3" onclick="impD()">Ingiza dawa</button><div id="r1" class="text-xs c-mu mt-2"></div></div>' +
+  '<div class="app-card p-4 mt-3"><b class="text-sm block">2. Ingiza Opening Balance</b><p class="text-xs c-mu mt-1">Safu: Jina, Strength, Batch, Expiry, Idadi, UnitCost.</p><textarea id="t2" rows="3" class="app-textarea mt-2" placeholder="Paracetamol, 500mg, B123, 30/06/2027, 2000, 35"></textarea><button type="button" class="btn-primary mt-3" onclick="impS()">Ingiza stock</button><div id="r2" class="text-xs c-mu mt-2"></div></div>' +
+  '<div class="app-card p-4 mt-3"><b class="text-sm block mb-2">3. Peleka kwenda Excel</b><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><button type="button" class="btn-secondary" onclick="ex(0)">Stock &amp; MOS</button><button type="button" class="btn-secondary" onclick="ex(1)">Miamala yote</button></div><textarea id="ex" rows="3" readonly class="app-textarea mt-3"></textarea><button type="button" class="btn-primary mt-3" onclick="cp(\'ex\')">Nakili</button></div>' +
+  '<div class="app-card p-4 mt-3"><b class="text-sm block">4. Full Backup &amp; Restore (JSON)</b><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3"><button type="button" class="btn-secondary" onclick="exportJSON()">Pakua Backup (JSON)</button><label class="btn-secondary text-center cursor-pointer">Rejesha Backup<input type="file" accept=".json" class="hidden" onchange="importJSON(event)"></label></div></div>';
+}
+
+function vAuth() {
+  var filterAct = window.auditFilter || "", logs = S.auditLogs.filter(function (l) { return !filterAct || l.action === filterAct; });
+  var actions = ["Login", "Logout", "Failed Attempt", "Receive Drug", "Issue Drug", "Dispense Sale", "Stock Take", "Change PIN", "Cloud Config", "Export Backup", "Restore Backup", "Reset Go-Live"];
+  var usersRows = (S.users || []).map(function (u) { return '<tr><td><b>' + esc(u.username) + '</b></td><td>' + esc(u.name) + '</td><td>' + esc(u.role) + '</td><td>' + (u.active === false ? '<span class="badge-pill c-bad">Imefungwa</span>' : '<span class="badge-pill c-ok">Hai</span>') + '</td></tr>'; }).join("");
+  var logRows = logs.slice(0, 120).map(function (l) { var cls = l.action === "Failed Attempt" ? "c-bad" : (l.action === "Login" ? "c-ok" : "c-mu"); return '<tr><td>' + esc(l.timestamp) + '</td><td><b>' + esc(l.username) + '</b></td><td>' + esc(l.role) + '</td><td><span class="badge-pill ' + cls + '">' + esc(l.action) + '</span></td><td>' + esc(l.detail) + '</td><td>' + esc(l.device) + '</td></tr>'; }).join("");
+  return '<div class="grid grid-cols-1 lg:grid-cols-2 gap-3"><div class="app-card p-4"><b class="text-sm block mb-2">Mipangilio ya Login &amp; Akaunti</b><label class="flex items-center gap-2 text-sm mb-3 cursor-pointer"><input type="checkbox" ' + (S.requireLogin ? "checked" : "") + ' onchange="toggleRequireLogin(this.checked)"> Lazimisha Login</label>' +
+      (canManageUsers() ? '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><div><label class="text-xs c-mu block mb-1">Jina</label><input id="nu_name" class="app-input"></div><div><label class="text-xs c-mu block mb-1">Username</label><input id="nu_user" class="app-input"></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2"><div><label class="text-xs c-mu block mb-1">Role</label><select id="nu_role" class="app-select">' + ROLES.map(function (r) { return '<option>' + r + '</option>'; }).join("") + '</select></div><div><label class="text-xs c-mu block mb-1">PIN (4+)</label><input id="nu_pin" type="password" class="app-input"></div></div><button type="button" class="btn-primary mt-3" onclick="addUser()">Ongeza Mtumiaji</button><div class="mt-4 pt-3 border-t border-[var(--bd)]"><b class="text-xs block mb-2">Badili PIN ya Mtumiaji</b><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><select id="cp_user" class="app-select">' + (S.users || []).map(function (u) { return '<option value="' + esc(u.username) + '">' + esc(u.username) + ' (' + esc(u.role) + ')</option>'; }).join("") + '</select><input id="cp_pin" type="password" class="app-input" placeholder="PIN mpya (4+)"></div><button type="button" class="btn-secondary mt-2.5" onclick="changeUserPin()">Hifadhi PIN Mpya</button></div>' : '<p class="text-xs c-mu">Pharmacist/Admin pekee.</p>') +
+      '<div class="overflow-x-auto mt-4"><table><thead><tr><th>Username</th><th>Jina</th><th>Role</th><th>Hali</th></tr></thead><tbody>' + (usersRows || '<tr><td colspan="4" class="c-mu">Hakuna.</td></tr>') + '</tbody></table></div></div>' +
+    '<div class="app-card p-4"><div class="flex flex-wrap items-center justify-between gap-2 mb-2"><b class="text-sm">Login &amp; Action Audit Log (' + logs.length + ')</b><div class="flex gap-2 no-print"><select class="app-select !w-auto !py-1.5 !text-xs" onchange="window.auditFilter=this.value;render()"><option value="">Vitendo vyote</option>' + actions.map(function (a) { return '<option value="' + a + '"' + (filterAct === a ? " selected" : "") + '>' + a + '</option>'; }).join("") + '</select><button type="button" onclick="downloadFile(\'login-audit-\'+today()+\'.csv\',toCSV([[\'Timestamp\',\'Username\',\'Role\',\'Action\',\'Detail\',\'Device\']].concat(S.auditLogs.map(function(x){return [x.timestamp,x.username,x.role,x.action,x.detail,x.device]}))),\'text/csv;charset=utf-8\')" class="px-3 py-1.5 rounded-lg bg-[var(--pr)] text-[var(--bg)] text-xs font-semibold cursor-pointer">CSV</button></div></div><div class="overflow-x-auto"><table><thead><tr><th>Wakati</th><th>User</th><th>Role</th><th>Kitendo</th><th>Maelezo</th><th>Kifaa</th></tr></thead><tbody>' + (logRows || '<tr><td colspan="6" class="c-mu">Hakuna.</td></tr>') + '</tbody></table></div>' + (canManageUsers() ? '<button type="button" class="btn-secondary mt-3" onclick="clearAuditLogs()">Futa Audit Log</button>' : '') + '</div>' +
+  '</div>';
+}
+function toggleRequireLogin(checked) { if (!canManageUsers()) return toast("Pharmacist/Admin pekee"); S.requireLogin = !!checked; logAudit("Auth Setting", "requireLogin=" + S.requireLogin); render(); }
+function addUser() {
+  if (!canManageUsers()) return toast("Pharmacist/Admin pekee");
+  var name = ($("nu_name").value || "").trim(), user = ($("nu_user").value || "").trim().toLowerCase(), role = $("nu_role").value, pin = ($("nu_pin").value || "").trim();
+  if (!name || !user || pin.length < 4) return toast("Weka jina, username, na PIN (4+)");
+  if (S.users.some(function (u) { return u.username.toLowerCase() === user; })) return toast("Username ipo tayari");
+  hashSecret(pin).then(function (h) { S.users.push({ id: uid(), name: name, username: user, role: role, pinHash: h, active: true, defaultPin: false }); logAudit("Add User", "Ameongeza " + user + " (" + role + ")"); toast("Mtumiaji ameongezwa"); render(); });
+}
+function changeUserPin() {
+  if (!canManageUsers()) return toast("Pharmacist/Admin pekee");
+  var uName = $("cp_user").value, pin = ($("cp_pin").value || "").trim();
+  if (pin.length < 4) return toast("PIN iwe na tarakimu 4 au zaidi");
+  var u = (S.users || []).find(function (x) { return x.username === uName; });
+  if (!u) return toast("Mtumiaji hajapatikana");
+  hashSecret(pin).then(function (h) { u.pinHash = h; u.defaultPin = false; S.checklist.pinsChanged = true; logAudit("Change PIN", "PIN imebadilishwa kwa " + uName); toast("PIN imebadilishwa"); render(); });
+}
+function clearAuditLogs() { if (!canManageUsers()) return toast("Pharmacist/Admin pekee"); askConfirm("Futa kumbukumbu zote za Audit Log?", function () { S.auditLogs = []; save(true, true); toast("Imefutwa"); render(); }); }
+
+function vDash() {
+  var goLive = renderGoLiveCard();
+  if (!S.drugs.length) return goLive + empty();
+  var st = S.drugs.map(status), c = function (n) { return st.filter(function (s) { return s[0] === n; }).length; };
+  var totalVal = S.drugs.reduce(function (s, d) { return s + stockValue(d.id); }, 0), riskVal = 0, ex = [];
+  S.drugs.forEach(function (d) { batches(d.id).forEach(function (b) { if (b.expiry && days(b.expiry) <= 90) { ex.push([d, b]); riskVal += b.qty * (b.unitCost || d.unitCost || 0); } }); });
+  ex.sort(function (a, b) { return a[1].expiry < b[1].expiry ? -1 : 1; });
+  var lowMos = S.drugs.map(function (d) { return { d: d, m: mos(d.id), a: amc(d.id, 3) }; }).filter(function (x) { return x.m !== null && x.m < 1.5; }).sort(function (a, b) { return a.m - b.m; });
+  var monthPnl = computeOutletPnL("month", monthKey(0), "ALL");
+  return goLive + '<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"><div class="app-card p-3.5"><b class="text-xl block">' + S.drugs.length + '</b><span class="text-xs c-mu">Dawa</span></div><div class="app-card p-3.5"><b class="text-xl block c-ok">' + fmtMoney(totalVal) + '</b><span class="text-xs c-mu">Thamani ya stock</span></div><div class="app-card p-3.5"><b class="text-xl block c-pr">' + fmtMoney(monthPnl.revenue) + '</b><span class="text-xs c-mu">Mapato mwezi huu</span></div><div class="app-card p-3.5"><b class="text-xl block ' + (monthPnl.netProfit >= 0 ? "c-ok" : "c-bad") + '">' + (monthPnl.netProfit >= 0 ? "+" : "") + fmtMoney(monthPnl.netProfit) + '</b><span class="text-xs c-mu">Net P&amp;L mwezi huu</span></div><div class="app-card p-3.5"><b class="text-xl block c-warn">' + c("Stock chini") + '</b><span class="text-xs c-mu">Stock chini (ROP)</span></div><div class="app-card p-3.5"><b class="text-xl block c-bad">' + c("Imeisha muda") + '</b><span class="text-xs c-mu">Zimeisha muda</span></div></div>' +
+  '<div class="app-card p-4 mt-3"><b class="text-sm block mb-2">Tahadhari za expiry (FEFO · &le;90d: ' + fmtMoney(riskVal) + ')</b><div class="overflow-x-auto"><table><thead><tr><th>Dawa</th><th>Batch</th><th>Expiry</th><th>Qty</th><th>Hali</th></tr></thead><tbody>' + (ex.length ? ex.map(function (e) { var dd = days(e[1].expiry); return '<tr><td>' + esc(dname(e[0])) + '</td><td>' + esc(e[1].batch) + '</td><td>' + esc(e[1].expiry) + '</td><td>' + e[1].qty + '</td><td>' + (dd < 0 ? '<span class="badge-pill c-bad">Imeisha</span>' : '<span class="badge-pill c-warn">Siku ' + dd + '</span>') + '</td></tr>'; }).join("") : '<tr><td colspan="5" class="c-mu">Hakuna batch zilizo karibu na expiry.</td></tr>') + '</tbody></table></div></div>' +
+  '<div class="app-card p-4 mt-3"><b class="text-sm block mb-2">Maamuzi ya haraka: MOS &lt; 1.5</b><div class="overflow-x-auto"><table><thead><tr><th>Dawa</th><th>Stock</th><th>AMC/mwezi</th><th>MOS</th><th>Pendekezo</th></tr></thead><tbody>' + (lowMos.length ? lowMos.map(function (x) { var rec = Math.max(0, Math.ceil(x.a * 3 - stock(x.d.id))); return '<tr><td>' + esc(dname(x.d)) + '</td><td>' + stock(x.d.id) + '</td><td>' + x.a.toFixed(1) + '</td><td><span class="badge-pill ' + (x.m < 0.5 ? 'c-bad' : 'c-warn') + '">' + x.m.toFixed(1) + ' mo</span></td><td>Agiza ~' + rec + '</td></tr>'; }).join("") : '<tr><td colspan="5" class="c-mu">Hakuna dawa yenye MOS chini ya miezi 1.5.</td></tr>') + '</tbody></table></div></div>';
+}
+
+window.addEventListener("online", function () {
+  if (S.cloud && S.cloud.enabled) {
+    if (S.cloud.pendingQueue && S.cloud.pendingQueue.length > 0) pushCloud(true);
+    else { syncStatus = "Online/Synced"; updateSyncBadge(); }
+  }
+});
+window.addEventListener("offline", function () {
+  syncStatus = (S.cloud && S.cloud.pendingQueue && S.cloud.pendingQueue.length) ? "Pending Sync" : "Offline/Local";
+  updateSyncBadge();
+});
+window.addEventListener("DOMContentLoaded", function () {
+  syncStatus = (S.cloud && S.cloud.enabled) ? ((S.cloud.pendingQueue && S.cloud.pendingQueue.length) ? "Pending Sync" : "Online/Synced") : "Offline/Local";
+  ensureDefaultUsers().then(function () {
+    render();
+    if (S.cloud && S.cloud.enabled && S.cloud.autoSync && navigator.onLine) {
+      syncNow();
+    }
+  });
+});
+</script>
+</body>
+</html>

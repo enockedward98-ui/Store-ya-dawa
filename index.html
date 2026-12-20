@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Store ya Dawa · Main Store &amp; Outlet Portal</title>
+<style>
+:root{
+  --bg:#f4f7f6;--card:#ffffff;--tx:#182623;--mu:#5f726c;--pr:#0f766e;--pr2:#0d5c56;
+  --bd:#d7e2de;--bad:#b91c1c;--warn:#b45309;--ok:#15803d;--ring:rgba(15,118,110,.16);
+  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1715;--card:#182421;--tx:#e7f0ed;--mu:#98aba5;--pr:#2dd4bf;--pr2:#14b8a6;
+    --bd:#2b3d38;--bad:#f87171;--warn:#fbbf24;--ok:#4ade80;--ring:rgba(45,212,191,.18);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1715;--card:#182421;--tx:#e7f0ed;--mu:#98aba5;--pr:#2dd4bf;--pr2:#14b8a6;
+  --bd:#2b3d38;--bad:#f87171;--warn:#fbbf24;--ok:#4ade80;--ring:rgba(45,212,191,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font:15px/1.48 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{
+  position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--bd);
+  padding:calc(10px + var(--safe-t)) 16px 10px;
+}
+.hdr-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:18px;letter-spacing:-.01em}
+.brand small{display:block;color:var(--mu);font-size:12px}
+.hdr-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+  border:1px solid var(--bd);background:var(--bg);font-size:12px;color:var(--mu)
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
+button,select,input,textarea{font-family:inherit}
+.btn{
+  border:0;border-radius:10px;padding:9px 14px;background:var(--pr);color:#fff;
+  font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px
+}
+.btn:hover{background:var(--pr2)}
+.btn.sec{background:transparent;color:var(--pr);border:1px solid var(--pr)}
+.btn.ghost{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn.bad{background:var(--bad);color:#fff}
+nav{
+  background:var(--bg);border-bottom:1px solid var(--bd);padding:8px 16px;
+  overflow-x:auto;white-space:nowrap
+}
+.nav-in{max-width:1120px;margin:0 auto;display:inline-flex;gap:6px}
+nav button{
+  border:1px solid var(--bd);background:var(--card);color:var(--tx);
+  padding:7px 13px;border-radius:999px;font-size:13px;cursor:pointer
+}
+nav button.on{background:var(--pr);color:#fff;border-color:var(--pr);font-weight:600}
+main{max-width:1120px;margin:0 auto;padding:14px 16px calc(48px + var(--safe-b))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:15px;margin-bottom:12px}
+.card h2,.card h3{margin:0 0 8px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:21px;margin-bottom:2px}
+.stat span{color:var(--mu);font-size:12px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--mu);margin:8px 0 3px}
+input,select,textarea{
+  width:100%;padding:9px 11px;border:1px solid var(--bd);border-radius:9px;
+  background:var(--bg);color:var(--tx);font-size:14px
+}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ring);border-color:var(--pr)}
+textarea{min-height:92px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 9px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+th{color:var(--mu);font-weight:600;background:var(--bg)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid currentColor}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.mu{color:var(--mu)}
+.err-box{
+  max-width:680px;margin:28px auto;background:var(--card);border:1px solid var(--bad);
+  border-radius:14px;padding:18px
+}
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.52);display:none;align-items:center;
+  justify-content:center;padding:16px;z-index:50
+}
+.modal-bg.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--bd);border-radius:14px;max-width:440px;width:100%;padding:18px}
+#toast{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + var(--safe-b));
+  background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;
+  font-size:13px;font-weight:600;display:none;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.22)
+}
+code.sql{display:block;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:12px;font-size:12px;overflow-x:auto;white-space:pre}
+@media print{header,nav,.no-print,#toast,.modal-bg{display:none!important}body{background:#fff;color:#000}.card,.stat{border:1px solid #ccc}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-in">
+    <div class="brand">
+      <h1>Store ya Dawa <small id="sub-hdr">Main Store &amp; Outlet Portal · GitHub Pages Ready</small></h1>
+    </div>
+    <div class="hdr-act">
+      <span class="pill" id="sync-pill"><span class="dot" id="sync-dot"></span><span id="sync-txt">Offline / Local</span></span>
+      <span class="pill" id="user-pill">Hujingia</span>
+      <button class="btn ghost sm" type="button" onclick="toggleTheme()">Mwanga/Giza</button>
+      <button class="btn ghost sm" type="button" id="auth-btn" onclick="openLogin()">Ingia</button>
+    </div>
+  </div>
+</header>
+<nav class="no-print"><div class="nav-in" id="nav"></div></nav>
+<main id="app"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal-bg" id="login-modal" onclick="if(event.target===this)closeLogin()">
+  <div class="modal">
+    <h3 style="margin:0 0 6px">Ingia kwenye Mfumo</h3>
+    <p class="mu" style="margin:0 0 10px;font-size:13px">Akaunti za mfano: <b>admin</b> / <b>1234</b> (Pharmacist/Admin), <b>store</b> / <b>2222</b> (Storekeeper), <b>outlet</b> / <b>3333</b> (Outlet), <b>audit</b> / <b>9999</b> (Auditor).</p>
+    <label>Jina la mtumiaji (Username)</label>
+    <input id="l-user" autocomplete="username" placeholder="mf. admin">
+    <label>PIN / Nenosiri</label>
+    <input id="l-pin" type="password" autocomplete="current-password" placeholder="mf. 1234">
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn" style="flex:1" type="button" onclick="doLogin()">Ingia</button>
+      <button class="btn ghost" type="button" onclick="closeLogin()">Funga</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const STORAGE_KEY = "store_ya_dawa_portal_v1";
+  const CFG_KEY = "store_ya_dawa_cloud_v1";
+  const FORMS = ["Tablet","Capsule","Syrup","Injection","Cream/Ointment","Drops","Suppository","Infusion","Nyingine"];
+  const UNITS = ["EMD","IPD","Itega","Community","Main Store","Isanga","Nyingine"];
+  const ROLES = ["Admin","Storekeeper","Outlet","Auditor"];
+
+  let memoryFallback = null;
+  let currentTab = "dash";
+  let sessionUser = null;
+
+  const defaultUsers = [
+    {id:"u-admin",username:"admin",name:"Mfamasia Mkuu",role:"Admin",unit:"Main Store",pinHash:"03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4"},
+    {id:"u-store",username:"store",name:"Mtunza Stoo",role:"Storekeeper",unit:"Main Store",pinHash:"ed82f1133b5c4909358d178655783135079434a1e8f9e4a1f62f2c3f9a8c5d2e"},
+    {id:"u-outlet",username:"outlet",name:"Mhudumu wa Outlet",role:"Outlet",unit:"Community",pinHash:"0e7517141fb53f21ee439b355b32055c715703284f0f4c0f973d9f3a3b7f2c1a"},
+    {id:"u-audit",username:"audit",name:"Mkaguzi",role:"Auditor",unit:"Main Store",pinHash:"4716549a40967f9f5d55c0690546e1c1343e5d7a5b3c4b378f90f5662d13d96b"}
+  ];
+
+  let state = {
+    drugs: [],
+    tx: [],
+    dispensing: [],
+    counts: [],
+    audit: [],
+    users: defaultUsers.slice(),
+    queue: [],
+    meta: { version: 6, updatedAt: new Date().toISOString(), org: "Main Store & Outlets" }
+  };
+
+  let cloudCfg = { url: "", anonKey: "", table: "store_snapshots", autoSync: false };
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function today(){
+    const d = new Date();
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
+  function toast(msg){
+    const el = $("toast"); if(!el) return;
+    el.textContent = msg; el.style.display = "block";
+    clearTimeout(toast._t); toast._t = setTimeout(()=>{ el.style.display="none"; }, 2800);
+  }
+  function fmt(n){ return Number(n||0).toLocaleString("en-US",{maximumFractionDigits:0}); }
+
+  async function sha256(str){
+    try{
+      if(window.crypto && window.crypto.subtle){
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+      }
+    }catch(_){}
+    // Fallback deterministic hash for non-HTTPS contexts
+    let h = 2166136261;
+    for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return "fb-" + (h>>>0).toString(16);
+  }
+
+  function loadLocal(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        const p = JSON.parse(raw);
+        state = Object.assign({drugs:[],tx:[],dispensing:[],counts:[],audit:[],users:defaultUsers.slice(),queue:[],meta:{version:6}}, p);
+        if(!Array.isArray(state.users) || !state.users.length) state.users = defaultUsers.slice();
+      }
+    }catch(_){
+      if(memoryFallback) state = JSON.parse(JSON.stringify(memoryFallback));
+    }
+    try{
+      const c = localStorage.getItem(CFG_KEY);
+      if(c) cloudCfg = Object.assign(cloudCfg, JSON.parse(c));
+    }catch(_){}
+  }
+
+  function saveLocal(queueSync){
+    state.meta = Object.assign({}, state.meta, { version:6, updatedAt:new Date().toISOString() });
+    memoryFallback = JSON.parse(JSON.stringify(state));
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }catch(_){
+      toast("Onyo: localStorage imejaa; data imehifadhiwa kwenye kumbukumbu ya muda.");
+    }
+    if(queueSync && cloudCfg.url && cloudCfg.anonKey){
+      state.queue.push({ id:uid(), at:state.meta.updatedAt, by:sessionUser?sessionUser.username:"guest" });
+      if(cloudCfg.autoSync) pushCloud(true);
+      else updateSyncBadge("pending","Haijasawazishwa ("+state.queue.length+")");
+    }
+  }
+
+  function updateSyncBadge(mode, text){
+    const dot = $("sync-dot"), txt = $("sync-txt");
+    if(!dot || !txt) return;
+    dot.className = "dot " + (mode==="ok"?"ok":mode==="bad"?"bad":"");
+    txt.textContent = text;
+  }
+
+  function can(action){
+    const role = sessionUser ? sessionUser.role : "Admin";
+    if(role === "Admin") return true;
+    if(role === "Auditor") return action === "view" || action === "export";
+    if(role === "Storekeeper") return action !== "users" && action !== "cloud-cfg";
+    if(role === "Outlet") return action === "view" || action === "dispense" || action === "export";
+    return false;
+  }
+
+  function logAudit(action, detail){
+    state.audit.unshift({
+      id:uid(), at:new Date().toISOString(),
+      user:sessionUser ? sessionUser.username : "guest",
+      role:sessionUser ? sessionUser.role : "Guest",
+      unit:sessionUser ? sessionUser.unit : "Main Store",
+      action, detail
+    });
+    if(state.audit.length > 500) state.audit.length = 500;
+  }
+
+  function openLogin(){ $("login-modal").classList.add("open"); $("l-user").focus(); }
+  function closeLogin(){ $("login-modal").classList.remove("open"); }
+
+  async function doLogin(){
+    const u = ($("l-user").value||"").trim().toLowerCase();
+    const p = $("l-pin").value||"";
+    const acc = state.users.find(x => x.username.toLowerCase() === u);
+    const h = await sha256(p);
+    // Allow demo PINs even if non-HTTPS fallback ran
+    const demoMap = {admin:"1234",store:"2222",outlet:"3333",audit:"9999"};
+    const ok = acc && (acc.pinHash === h || (demoMap[acc.username] && demoMap[acc.username] === p));
+    if(!ok){
+      logAudit("LOGIN_FAILED", "Jaribio la kuingia: "+u);
+      saveLocal(false);
+      return toast("Jina la mtumiaji au PIN si sahihi.");
+    }
+    sessionUser = { id:acc.id, username:acc.username, name:acc.name, role:acc.role, unit:acc.unit };
+    logAudit("LOGIN_SUCCESS", "Ameingia ("+acc.role+" · "+acc.unit+")");
+    saveLocal(false);
+    closeLogin();
+    updateHeader();
+    render();
+    toast("Karibu, "+acc.name);
+  }
+
+  function logout(){
+    if(sessionUser){
+      logAudit("LOGOUT", "Ametoka");
+      saveLocal(false);
+    }
+    sessionUser = null;
+    updateHeader();
+    render();
+    toast("Umetoka kwenye akaunti.");
+  }
+
+  function updateHeader(){
+    const up = $("user-pill"), ab = $("auth-btn");
+    if(sessionUser){
+      up.textContent = sessionUser.name + " · " + sessionUser.role + " ("+sessionUser.unit+")";
+      ab.textContent = "Toka";
+      ab.onclick = logout;
+    }else{
+      up.textContent = "Hali ya wazi (Local)";
+      ab.textContent = "Ingia";
+      ab.onclick = openLogin;
+    }
+  }
+
+  function toggleTheme(){
+    const cur = document.documentElement.getAttribute("data-theme");
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try{ localStorage.setItem("store_dawa_theme", next); }catch(_){}
+  }
+
+  // Inventory math
+  function batches(drugId){
+    const map = {};
+    state.tx.filter(t => t.drug === drugId).forEach(t => {
+      const k = t.batch || "-";
+      if(!map[k]) map[k] = { batch:k, expiry:"", qty:0, cost:0 };
+      if(t.type === "in"){ map[k].qty += Number(t.qty)||0; if(t.expiry) map[k].expiry = t.expiry; if(t.cost>0) map[k].cost = Number(t.cost); }
+      else if(t.type === "out" || t.type === "adj"){ map[k].qty += Number(t.qty)||0; }
+    });
+    return Object.values(map).filter(b => b.qty > 0).sort((a,b) => (a.expiry||"9999-12-31").localeCompare(b.expiry||"9999-12-31"));
+  }
+  function stockOf(drugId){ return batches(drugId).reduce((s,b)=>s+b.qty,0); }
+  function daysTo(iso){
+    if(!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return 9999;
+    const [y,m,d] = iso.split("-").map(Number);
+    const now = new Date();
+    const t0 = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((Date.UTC(y,m-1,d) - t0)/86400000);
+  }
+  function drugById(id){ return state.drugs.find(d => d.id === id); }
+  function drugLabel(d){ return (d.code?"["+d.code+"] ":"")+d.name+" "+d.strength+" ("+d.form+")"; }
+
+  function amc(drugId){
+    const cut = new Date(); cut.setMonth(cut.getMonth()-3);
+    const iso = cut.toISOString().slice(0,10);
+    const sum = state.tx.filter(t => t.drug===drugId && t.type==="out" && t.date>=iso).reduce((s,t)=>s+Math.abs(Number(t.qty)||0),0);
+    return sum / 3;
+  }
+
+  // Cloud sync (Supabase REST)
+  async function pushCloud(silent){
+    if(!cloudCfg.url || !cloudCfg.anonKey) return toast("Weka Supabase URL na Anon Key kwanza.");
+    const endpoint = cloudCfg.url.replace(/\/+$/,"") + "/rest/v1/" + encodeURIComponent(cloudCfg.table || "store_snapshots");
+    const payload = { id: "main_store", updated_at: state.meta.updatedAt, updated_by: sessionUser?sessionUser.username:"guest", data: state };
+    try{
+      updateSyncBadge("warn","Inapakia...");
+      const res = await fetch(endpoint + "?on_conflict=id", {
+        method: "POST",
+        headers: {
+          "Content-Type":"application/json",
+          "apikey":cloudCfg.anonKey,
+          "Authorization":"Bearer "+cloudCfg.anonKey,
+          "Prefer":"resolution=merge-duplicates,return=minimal"
+        },
+        body: JSON.stringify(payload)
+      });
+      if(!res.ok) throw new Error("HTTP "+res.status);
+      state.queue = [];
+      saveLocal(false);
+      updateSyncBadge("ok","Imesawazishwa ("+new Date().toLocaleTimeString()+")");
+      if(!silent) toast("Data imepakiwa kwenye wingu.");
+    }catch(err){
+      updateSyncBadge("bad","Hitilafu ya sync");
+      if(!silent) toast("Imeshindwa kupakia: "+err.message);
+    }
+  }
+
+  async function pullCloud(){
+    if(!cloudCfg.url || !cloudCfg.anonKey) return toast("Weka Supabase URL na Anon Key kwanza.");
+    const endpoint = cloudCfg.url.replace(/\/+$/,"") + "/rest/v1/" + encodeURIComponent(cloudCfg.table || "store_snapshots") + "?id=eq.main_store&select=*";
+    try{
+      updateSyncBadge("warn","Inavuta...");
+      const res = await fetch(endpoint, { headers: { "apikey":cloudCfg.anonKey, "Authorization":"Bearer "+cloudCfg.anonKey } });
+      if(!res.ok) throw new Error("HTTP "+res.status);
+      const rows = await res.json();
+      if(!rows.length || !rows[0].data) return toast("Hakuna snapshot kwenye wingu bado.");
+      const remote = rows[0].data;
+      if(confirm("Badilisha data ya kifaa hiki na ya wingu ("+(rows[0].updated_at||"")+")?")){
+        state = Object.assign({drugs:[],tx:[],dispensing:[],counts:[],audit:[],users:defaultUsers.slice(),queue:[],meta:{version:6}}, remote);
+        saveLocal(false);
+        updateSyncBadge("ok","Imevutwa kutoka wingu");
+        render();
+        toast("Data imevutwa.");
+      }
+    }catch(err){
+      updateSyncBadge("bad","Hitilafu ya sync");
+      toast("Imeshindwa kuvuta: "+err.message);
+    }
+  }
+
+  // Tabs
+  const TABS = [
+    ["dash","Muhtasari"],
+    ["stock","Stock & AMC"],
+    ["in","Pokea"],
+    ["out","Toa (FEFO)"],
+    ["outlet","Outlet & Mapato"],
+    ["count","Stock Take"],
+    ["bin","Bin Card"],
+    ["rep","Ripoti & Grafu"],
+    ["cloud","GitHub & Cloud"],
+    ["users","Watumiaji & Log"]
+  ];
+
+  function renderNav(){
+    $("nav").innerHTML = TABS.map(([id,lbl]) =>
+      '<button type="button" class="'+(currentTab===id?"on":"")+'" onclick="setTab(\''+id+'\')">'+lbl+'</button>'
+    ).join("");
+  }
+
+  window.setTab = function(id){ currentTab = id; render(); };
+
+  function render(){
+    renderNav();
+    const app = $("app");
+    try{
+      if(currentTab==="dash") app.innerHTML = viewDash();
+      else if(currentTab==="stock") app.innerHTML = viewStock();
+      else if(currentTab==="in") app.innerHTML = viewIn();
+      else if(currentTab==="out") app.innerHTML = viewOut();
+      else if(currentTab==="outlet") app.innerHTML = viewOutlet();
+      else if(currentTab==="count") app.innerHTML = viewCount();
+      else if(currentTab==="bin") app.innerHTML = viewBin();
+      else if(currentTab==="rep") app.innerHTML = viewRep();
+      else if(currentTab==="cloud") app.innerHTML = viewCloud();
+      else if(currentTab==="users") app.innerHTML = viewUsers();
+    }catch(e){
+      app.innerHTML = '<div class="err-box"><h3>Hitilafu ya uonyeshaji</h3><p class="mu">'+esc(e.message)+'</p><button class="btn sm" onclick="location.reload()">Pakia upya</button></div>';
+    }
+  }
+
+  function viewDash(){
+    const totalVal = state.drugs.reduce((s,d)=>s+stockOf(d.id)*(Number(d.cost)||0),0);
+    const rev = state.dispensing.reduce((s,x)=>s+(Number(x.amount)||0),0);
+    const cogs = state.dispensing.reduce((s,x)=>s+(Number(x.cogs)||0),0);
+    const expSoon = state.drugs.reduce((s,d)=>s+batches(d.id).filter(b=>b.expiry&&daysTo(b.expiry)<=90).length,0);
+    const lowStock = state.drugs.filter(d=>stockOf(d.id)<=(Number(d.reorder)||0)).length;
+
+    return '<div class="grid">'+
+      '<div class="stat"><b>'+state.drugs.length+'</b><span>Dawa zilizosajiliwa</span></div>'+
+      '<div class="stat"><b class="ok">'+fmt(totalVal)+'</b><span>Thamani ya stock</span></div>'+
+      '<div class="stat"><b class="warn">'+lowStock+'</b><span>Stock chini / Reorder</span></div>'+
+      '<div class="stat"><b class="bad">'+expSoon+'</b><span>Batch &le; siku 90</span></div>'+
+      '<div class="stat"><b>'+fmt(rev-cogs)+'</b><span>Faida/Hasara (Outlet)</span></div>'+
+    '</div>'+
+    '<div class="card"><h2>Mwongozo wa Kuanza Kutumia (GitHub Pages)</h2>'+
+      '<p class="mu" style="margin:0 0 10px">Faili hili ni <b>single-file HTML</b>. Lipakie kwenye repository yako ya GitHub kama <code>index.html</code>, washa <b>GitHub Pages</b>, kisha weka Supabase URL/Key kwenye kichupo cha <b>GitHub &amp; Cloud</b> ili timu nzima ihifadhi data online.</p>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+        (!state.drugs.length?'<button class="btn sm" type="button" onclick="seedDemo()">Weka Data ya Mfano</button>':'')+
+        '<button class="btn ghost sm" type="button" onclick="setTab(\'cloud\')">Fungua Mwongozo wa GitHub &amp; Cloud</button>'+
+        '<button class="btn ghost sm" type="button" onclick="exportJSON()">Pakua Backup (JSON)</button>'+
+      '</div>'+
+    '</div>';
+  }
+
+  window.seedDemo = function(){
+    state.drugs = [
+      {id:"d1",code:"MED-01",name:"Paracetamol",form:"Tablet",strength:"500mg",reorder:200,cost:40,price:100},
+      {id:"d2",code:"MED-02",name:"Amoxicillin",form:"Capsule",strength:"500mg",reorder:150,cost:180,price:350},
+      {id:"d3",code:"MED-03",name:"Ceftriaxone",form:"Injection",strength:"1g",reorder:60,cost:1800,price:3200}
+    ];
+    state.tx = [
+      {id:"t1",drug:"d1",type:"in",date:today(),qty:1000,batch:"B-PAR-01",expiry:"2027-10-31",cost:40,party:"MSD",ref:"INV-101",by:"admin"},
+      {id:"t2",drug:"d2",type:"in",date:today(),qty:600,batch:"B-AMX-02",expiry:"2027-04-15",cost:180,party:"Mzabuni",ref:"INV-102",by:"store"},
+      {id:"t3",drug:"d3",type:"in",date:today(),qty:120,batch:"B-CEF-03",expiry:"2027-02-28",cost:1800,party:"MSD",ref:"INV-103",by:"store"}
+    ];
+    logAudit("SEED_DEMO", "Ameweka data ya mfano");
+    saveLocal(true); render(); toast("Data ya mfano imeongezwa.");
+  };
+
+  function viewStock(){
+    const rows = state.drugs.map(d=>{
+      const q = stockOf(d.id), a = amc(d.id), mos = a>0?(q/a).toFixed(1):"—";
+      const st = q<=0?['<span class="badge bad">Imeisha</span>']:q<=(d.reorder||0)?['<span class="badge warn">Chini</span>']:['<span class="badge ok">Sawa</span>'];
+      return '<tr><td>'+esc(drugLabel(d))+'</td><td><b>'+q+'</b></td><td>'+a.toFixed(1)+'</td><td>'+mos+'</td><td>'+fmt(d.cost)+'</td><td>'+fmt(d.price)+'</td><td>'+st[0]+'</td></tr>';
+    }).join("");
+    return '<div class="card"><h2>Sajili Dawa Mpya</h2>'+
+      '<div class="row">'+
+        '<div><label>Code</label><input id="d-code" placeholder="MED-04"></div>'+
+        '<div><label>Jina</label><input id="d-name" placeholder="Metformin"></div>'+
+        '<div><label>Formulation</label><select id="d-form">'+FORMS.map(f=>'<option>'+f+'</option>').join('')+'</select></div>'+
+        '<div><label>Strength</label><input id="d-str" placeholder="500mg"></div>'+
+        '<div><label>Reorder</label><input id="d-reo" type="number" value="100"></div>'+
+        '<div><label>Bei ya kununua (Cost)</label><input id="d-cost" type="number" value="0"></div>'+
+        '<div><label>Bei ya kuuzia (Outlet)</label><input id="d-price" type="number" value="0"></div>'+
+      '</div>'+
+      '<button class="btn" style="margin-top:10px" type="button" onclick="addDrug()">Hifadhi Dawa</button></div>'+
+      '<div class="card"><h2>Orodha ya Stock</h2><div class="wrap"><table><thead><tr><th>Dawa</th><th>Stock</th><th>AMC</th><th>MOS</th><th>Cost</th><th>Bei</th><th>Hali</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7" class="mu">Hakuna dawa.</td></tr>')+'</tbody></table></div></div>';
+  }
+
+  window.addDrug = function(){
+    if(!can("edit")) return toast("Huna ruhusa ya kusajili dawa.");
+    const name = ($("d-name").value||"").trim(), str = ($("d-str").value||"").trim();
+    if(!name || !str) return toast("Weka jina na strength.");
+    state.drugs.push({
+      id:uid(), code:($("d-code").value||"").trim(), name, form:$("d-form").value, strength:str,
+      reorder:Number($("d-reo").value)||0, cost:Number($("d-cost").value)||0, price:Number($("d-price").value)||0
+    });
+    logAudit("DRUG_ADD", name+" "+str);
+    saveLocal(true); render(); toast("Dawa imesajiliwa.");
+  };
+
+  function drugOptions(){
+    return state.drugs.map(d=>'<option value="'+d.id+'">'+esc(drugLabel(d))+' ('+stockOf(d.id)+')</option>').join("");
+  }
+
+  function viewIn(){
+    return '<div class="card"><h2>Pokea Dawa (Main Store)</h2>'+
+      '<div class="row">'+
+        '<div><label>Dawa</label><select id="in-d">'+drugOptions()+'</select></div>'+
+        '<div><label>Tarehe</label><input id="in-dt" type="date" value="'+today()+'"></div>'+
+        '<div><label>Idadi</label><input id="in-q" type="number" min="1"></div>'+
+        '<div><label>Batch</label><input id="in-b" placeholder="B-2026-01"></div>'+
+        '<div><label>Expiry</label><input id="in-e" type="date"></div>'+
+        '<div><label>Unit Cost</label><input id="in-c" type="number" value="0"></div>'+
+        '<div><label>Chanzo</label><input id="in-p" value="MSD"></div>'+
+        '<div><label>Ref / Invoice</label><input id="in-r"></div>'+
+      '</div>'+
+      '<button class="btn" style="margin-top:10px" type="button" onclick="saveIn()">Hifadhi Mapokezi</button></div>';
+  }
+
+  window.saveIn = function(){
+    if(!can("edit")) return toast("Huna ruhusa.");
+    const dId=$("in-d").value, q=Number($("in-q").value)||0, b=($("in-b").value||"").trim(), e=$("in-e").value;
+    if(!dId || q<=0 || !b || !e) return toast("Jaza dawa, idadi, batch na expiry.");
+    const cost = Number($("in-c").value)||0;
+    state.tx.push({id:uid(),drug:dId,type:"in",date:$("in-dt").value||today(),qty:q,batch:b,expiry:e,cost,party:($("in-p").value||"MSD").trim(),ref:($("in-r").value||"").trim(),by:sessionUser?sessionUser.username:"local"});
+    const d = drugById(dId); if(d && cost>0) d.cost = cost;
+    logAudit("RECEIVE", (d?d.name:dId)+" +"+q+" batch "+b);
+    saveLocal(true); render(); toast("Mapokezi yamehifadhiwa.");
+  };
+
+  function viewOut(){
+    return '<div class="card"><h2>Toa Dawa kwa FEFO</h2>'+
+      '<div class="row">'+
+        '<div><label>Dawa</label><select id="out-d">'+drugOptions()+'</select></div>'+
+        '<div><label>Tarehe</label><input id="out-dt" type="date" value="'+today()+'"></div>'+
+        '<div><label>Idadi</label><input id="out-q" type="number" min="1"></div>'+
+        '<div><label>Unit / Kwenda</label><select id="out-u">'+UNITS.map(u=>'<option>'+u+'</option>').join('')+'</select></div>'+
+        '<div><label>Voucher No.</label><input id="out-r"></div>'+
+      '</div>'+
+      '<button class="btn" style="margin-top:10px" type="button" onclick="saveOut()">Toa Dawa (FEFO)</button></div>';
+  }
+
+  window.saveOut = function(){
+    if(!can("edit")) return toast("Huna ruhusa.");
+    const dId=$("out-d").value; let need=Number($("out-q").value)||0;
+    if(!dId || need<=0) return toast("Weka idadi sahihi.");
+    const bs = batches(dId).filter(b => !b.expiry || daysTo(b.expiry)>=0);
+    const avail = bs.reduce((s,b)=>s+b.qty,0);
+    if(need > avail) return toast("Stock haitoshi (inayopatikana: "+avail+").");
+    const dt=$("out-dt").value||today(), unit=$("out-u").value, ref=($("out-r").value||"").trim();
+    for(const b of bs){
+      if(need<=0) break;
+      const take = Math.min(b.qty, need);
+      state.tx.push({id:uid(),drug:dId,type:"out",date:dt,qty:-take,batch:b.batch,expiry:b.expiry,cost:b.cost,party:unit,ref,by:sessionUser?sessionUser.username:"local"});
+      need -= take;
+    }
+    logAudit("ISSUE_FEFO", (drugById(dId)?.name||dId)+" -> "+unit);
+    saveLocal(true); render(); toast("Dawa imetolewa kwa FEFO.");
+  };
+
+  function viewOutlet(){
+    const rev = state.dispensing.reduce((s,x)=>s+(Number(x.amount)||0),0);
+    const cogs = state.dispensing.reduce((s,x)=>s+(Number(x.cogs)||0),0);
+    const rows = state.dispensing.slice().reverse().map(x =>
+      '<tr><td>'+esc(x.date)+'</td><td>'+esc(x.outlet)+'</td><td>'+esc(x.drugName)+'</td><td>'+x.qty+'</td><td>'+fmt(x.amount)+'</td><td>'+fmt(x.cogs)+'</td><td><b>'+fmt(x.amount-x.cogs)+'</b></td></tr>'
+    ).join("");
+    return '<div class="grid"><div class="stat"><b>'+fmt(rev)+'</b><span>Jumla ya Mapato</span></div><div class="stat"><b>'+fmt(cogs)+'</b><span>Gharama ya Dawa (COGS)</span></div><div class="stat"><b class="'+(rev-cogs>=0?'ok':'bad')+'">'+fmt(rev-cogs)+'</b><span>Faida / Hasara</span></div></div>'+
+      '<div class="card"><h2>Rekodi Mauzo / Utoaji wa Wagonjwa (Outlet)</h2>'+
+      '<div class="row">'+
+        '<div><label>Tarehe</label><input id="dp-dt" type="date" value="'+today()+'"></div>'+
+        '<div><label>Outlet</label><select id="dp-u">'+UNITS.map(u=>'<option>'+u+'</option>').join('')+'</select></div>'+
+        '<div><label>Dawa</label><select id="dp-d">'+drugOptions()+'</select></div>'+
+        '<div><label>Idadi</label><input id="dp-q" type="number" min="1" value="10"></div>'+
+        '<div><label>Kiasi kilichopokelewa (Mapato)</label><input id="dp-a" type="number" value="0"></div>'+
+      '</div>'+
+      '<button class="btn" style="margin-top:10px" type="button" onclick="saveDisp()">Hifadhi Mauzo</button></div>'+
+      '<div class="card"><div class="wrap"><table><thead><tr><th>Tarehe</th><th>Outlet</th><th>Dawa</th><th>Qty</th><th>Mapato</th><th>COGS</th><th>Faida/Hasara</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7" class="mu">Hakuna rekodi.</td></tr>')+'</tbody></table></div></div>';
+  }
+
+  window.saveDisp = function(){
+    if(!can("dispense")) return toast("Huna ruhusa.");
+    const d = drugById($("dp-d").value); if(!d) return toast("Chagua dawa.");
+    const q = Number($("dp-q").value)||0; if(q<=0) return toast("Weka idadi.");
+    const amt = Number($("dp-a").value) || (q * (Number(d.price)||0));
+    const cogs = q * (Number(d.cost)||0);
+    state.dispensing.push({id:uid(),date:$("dp-dt").value||today(),outlet:$("dp-u").value,drug:d.id,drugName:drugLabel(d),qty:q,amount:amt,cogs,by:sessionUser?sessionUser.username:"local"});
+    logAudit("DISPENSE", d.name+" x"+q+" ("+$("dp-u").value+")");
+    saveLocal(true); render(); toast("Mauzo yamehifadhiwa.");
+  };
+
+  function viewCount(){
+    const rows = state.counts.slice().reverse().map(c =>
+      '<tr><td>'+esc(c.date)+'</td><td>'+esc(c.drugName)+'</td><td>'+c.sys+'</td><td>'+c.phy+'</td><td><b>'+(c.diff>=0?'+':'')+c.diff+'</b></td><td>'+esc(c.reason)+'</td></tr>'
+    ).join("");
+    return '<div class="card"><h2>Stock Take &amp; Reconciliation</h2>'+
+      '<div class="row">'+
+        '<div><label>Dawa</label><select id="ct-d">'+drugOptions()+'</select></div>'+
+        '<div><label>Idadi Halisi (Physical)</label><input id="ct-q" type="number" min="0"></div>'+
+        '<div><label>Sababu</label><input id="ct-r" value="Routine count"></div>'+
+      '</div>'+
+      '<button class="btn" style="margin-top:10px" type="button" onclick="saveCount()">Rekebisha Stock</button></div>'+
+      '<div class="card"><div class="wrap"><table><thead><tr><th>Tarehe</th><th>Dawa</th><th>Mfumo</th><th>Halisi</th><th>Tofauti</th><th>Sababu</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" class="mu">Hakuna stock take.</td></tr>')+'</tbody></table></div></div>';
+  }
+
+  window.saveCount = function(){
+    if(!can("edit")) return toast("Huna ruhusa.");
+    const d = drugById($("ct-d").value); if(!d) return;
+    const sys = stockOf(d.id), phy = Number($("ct-q").value);
+    if(isNaN(phy) || phy<0) return toast("Weka idadi halisi.");
+    const diff = phy - sys, reason = ($("ct-r").value||"").trim();
+    state.counts.push({id:uid(),date:today(),drug:d.id,drugName:drugLabel(d),sys,phy,diff,reason,by:sessionUser?sessionUser.username:"local"});
+    if(diff !== 0) state.tx.push({id:uid(),drug:d.id,type:"adj",date:today(),qty:diff,batch:"ADJ",expiry:"",cost:d.cost||0,party:"Stock Take: "+reason,ref:"STK",by:sessionUser?sessionUser.username:"local"});
+    logAudit("STOCK_TAKE", d.name+" diff "+diff);
+    saveLocal(true); render(); toast("Stock take imerekebishwa.");
+  };
+
+  function viewBin(){
+    const first = state.drugs[0]?.id || "";
+    const sel = window._binId || first;
+    const txs = state.tx.filter(t => t.drug === sel);
+    let run = 0;
+    const rows = txs.map(t => {
+      run += Number(t.qty)||0;
+      return '<tr><td>'+esc(t.date)+'</td><td>'+esc(t.type)+'</td><td>'+esc(t.batch)+'</td><td>'+esc(t.expiry)+'</td><td>'+esc(t.party)+'</td><td>'+t.qty+'</td><td><b>'+run+'</b></td><td>'+esc(t.by||"")+'</td></tr>';
+    }).join("");
+    return '<div class="card"><div class="row"><div><label>Chagua Dawa</label><select onchange="window._binId=this.value;render()">'+
+      state.drugs.map(d=>'<option value="'+d.id+'"'+(d.id===sel?' selected':'')+'>'+esc(drugLabel(d))+'</option>').join('')+
+      '</select></div><div style="display:flex;align-items:flex-end"><button class="btn sec" type="button" onclick="window.print()">Chapisha Bin Card</button></div></div>'+
+      '<div class="wrap" style="margin-top:10px"><table><thead><tr><th>Tarehe</th><th>Aina</th><th>Batch</th><th>Expiry</th><th>Chanzo/Unit</th><th>Qty</th><th>Salio</th><th>Mtumiaji</th></tr></thead><tbody>'+(rows||'<tr><td colspan="8" class="mu">Hakuna miamala.</td></tr>')+'</tbody></table></div></div>';
+  }
+
+  function viewRep(){
+    const byUnit = {};
+    UNITS.forEach(u => byUnit[u] = 0);
+    state.tx.filter(t => t.type === "out").forEach(t => {
+      const k = UNITS.includes(t.party) ? t.party : "Nyingine";
+      byUnit[k] += Math.abs(Number(t.qty)||0);
+    });
+    const maxV = Math.max(1, ...Object.values(byUnit));
+    const bars = UNITS.map(u => {
+      const v = byUnit[u], pct = Math.round((v/maxV)*100);
+      return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><span>'+u+'</span><b>'+v+'</b></div><div style="height:9px;background:var(--bg);border-radius:999px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:var(--pr)"></div></div></div>';
+    }).join("");
+    return '<div class="card"><h2>Grafu ya Utoaji kwa Unit (Main Store)</h2>'+bars+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
+        '<button class="btn sm" type="button" onclick="exportCSV()">Pakua Ripoti CSV</button>'+
+        '<button class="btn ghost sm" type="button" onclick="exportJSON()">Pakua Backup JSON</button>'+
+      '</div></div>';
+  }
+
+  window.exportCSV = function(){
+    const lines = ["Code,Name,Form,Strength,Stock,Cost,Price"];
+    state.drugs.forEach(d => lines.push([d.code,d.name,d.form,d.strength,stockOf(d.id),d.cost||0,d.price||0].map(v=>'"'+String(v||"").replace(/"/g,'""')+'"').join(",")));
+    const blob = new Blob([lines.join("\n")], {type:"text/csv;charset=utf-8"});
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "store-ya-dawa-"+today()+".csv"; a.click();
+  };
+
+  window.exportJSON = function(){
+    const blob = new Blob([JSON.stringify(state,null,2)], {type:"application/json"});
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "store-ya-dawa-backup-"+today()+".json"; a.click();
+  };
+
+  function viewCloud(){
+    const sql = `create table if not exists public.store_snapshots (
+  id text primary key,
+  updated_at timestamptz default now(),
+  updated_by text,
+  data jsonb not null
+);
+alter table public.store_snapshots enable row level security;
+create policy "anon_read_write" on public.store_snapshots for all using (true) with check (true);`;
+    return '<div class="card"><h2>Hatua za Kupakia GitHub Pages + Online Storage (Supabase)</h2>'+
+      '<ol style="margin:0 0 12px;padding-left:18px;color:var(--mu);font-size:14px">'+
+        '<li>Unda repository mpya GitHub, pakia faili hili kama <b>index.html</b>, kisha washa <b>Settings → Pages → Deploy from a branch</b>.</li>'+
+        '<li>Unda mradi wa bure kwenye <b>Supabase</b>, endesha SQL hapa chini kwenye <b>SQL Editor</b>, kisha nakili Project URL na anon key.</li>'+
+        '<li>Hifadhi hapa chini ili watu wote wapate na kusawazisha data online.</li>'+
+      '</ol>'+
+      '<div class="row">'+
+        '<div><label>Supabase Project URL</label><input id="c-url" value="'+esc(cloudCfg.url)+'" placeholder="https://xxxx.supabase.co"></div>'+
+        '<div><label>Anon Public Key</label><input id="c-key" value="'+esc(cloudCfg.anonKey)+'" placeholder="eyJ..."></div>'+
+        '<div><label>Table Name</label><input id="c-tbl" value="'+esc(cloudCfg.table||"store_snapshots")+'"></div>'+
+      '</div>'+
+      '<label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input id="c-auto" type="checkbox" style="width:auto"'+(cloudCfg.autoSync?' checked':'')+'> Sawazisha kiotomatiki baada ya kila mabadiliko</label>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+
+        '<button class="btn sm" type="button" onclick="saveCloudCfg()">Hifadhi Mipangilio</button>'+
+        '<button class="btn sec sm" type="button" onclick="pushCloud(false)">Pakia Wingu (Push)</button>'+
+        '<button class="btn ghost sm" type="button" onclick="pullCloud()">Vuta Wingu (Pull)</button>'+
+      '</div>'+
+      '<h3 style="margin-top:16px">SQL ya Kuandaa Jedwali (Supabase)</h3><code class="sql">'+esc(sql)+'</code></div>';
+  }
+
+  window.saveCloudCfg = function(){
+    cloudCfg = {
+      url:($("c-url").value||"").trim(),
+      anonKey:($("c-key").value||"").trim(),
+      table:($("c-tbl").value||"store_snapshots").trim(),
+      autoSync:$("c-auto").checked
+    };
+    try{ localStorage.setItem(CFG_KEY, JSON.stringify(cloudCfg)); }catch(_){}
+    updateSyncBadge(cloudCfg.url?"ok":"warn", cloudCfg.url?"Cloud Tayari":"Offline / Local");
+    toast("Mipangilio ya Cloud imehifadhiwa.");
+  };
+
+  function viewUsers(){
+    const uRows = state.users.map(u => '<tr><td>'+esc(u.username)+'</td><td>'+esc(u.name)+'</td><td>'+esc(u.role)+'</td><td>'+esc(u.unit)+'</td></tr>').join("");
+    const aRows = state.audit.slice(0,50).map(a => '<tr><td>'+esc(a.at.replace("T"," ").slice(0,19))+'</td><td>'+esc(a.user)+'</td><td>'+esc(a.role)+'</td><td>'+esc(a.action)+'</td><td>'+esc(a.detail)+'</td></tr>').join("");
+    return '<div class="card"><h2>Watumiaji (Multi-User RBAC)</h2>'+
+      '<div class="row">'+
+        '<div><label>Username</label><input id="u-un" placeholder="mf. mirembe1"></div>'+
+        '<div><label>Jina Kamili</label><input id="u-nm" placeholder="Jina la mtumishi"></div>'+
+        '<div><label>Role</label><select id="u-rl">'+ROLES.map(r=>'<option>'+r+'</option>').join('')+'</select></div>'+
+        '<div><label>Unit</label><select id="u-ut">'+UNITS.map(u=>'<option>'+u+'</option>').join('')+'</select></div>'+
+        '<div><label>PIN</label><input id="u-pn" type="password" placeholder="mf. 4444"></div>'+
+      '</div>'+
+      '<button class="btn" style="margin-top:10px" type="button" onclick="addUser()">Ongeza Mtumiaji</button>'+
+      '<div class="wrap" style="margin-top:12px"><table><thead><tr><th>Username</th><th>Jina</th><th>Role</th><th>Unit</th></tr></thead><tbody>'+uRows+'</tbody></table></div></div>'+
+      '<div class="card"><h2>Audit Log (Login &amp; Shughuli)</h2><div class="wrap"><table><thead><tr><th>Muda</th><th>Mtumiaji</th><th>Role</th><th>Kitendo</th><th>Maelezo</th></tr></thead><tbody>'+(aRows||'<tr><td colspan="5" class="mu">Hakuna log.</td></tr>')+'</tbody></table></div></div>';
+  }
+
+  window.addUser = async function(){
+    if(!can("users")) return toast("Admin pekee anaweza kuongeza watumiaji.");
+    const un = ($("u-un").value||"").trim().toLowerCase(), nm = ($("u-nm").value||"").trim(), pn = $("u-pn").value||"";
+    if(!un || !nm || pn.length<4) return toast("Weka username, jina na PIN (>=4).");
+    if(state.users.some(x=>x.username.toLowerCase()===un)) return toast("Username tayari ipo.");
+    state.users.push({id:uid(),username:un,name:nm,role:$("u-rl").value,unit:$("u-ut").value,pinHash:await sha256(pn)});
+    logAudit("USER_ADD", un+" ("+$("u-rl").value+")");
+    saveLocal(true); render(); toast("Mtumiaji ameongezwa.");
+  };
+
+  // Boot
+  try{
+    const th = localStorage.getItem("store_dawa_theme");
+    if(th) document.documentElement.setAttribute("data-theme", th);
+  }catch(_){}
+  loadLocal();
+  updateHeader();
+  updateSyncBadge(cloudCfg.url?"ok":"warn", cloudCfg.url?"Cloud Tayari":"Offline / Local");
+  render();
+})();
+</script>
+</body>
+</html>
